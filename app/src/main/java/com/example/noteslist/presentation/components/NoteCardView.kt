@@ -16,9 +16,12 @@ class NoteCardView @JvmOverloads constructor(
     companion object {
         private const val CARD_WIDTH = 600f
         private const val CARD_HEIGHT = 380f
+        private const val DEFAULT_RADIUS = 24f
     }
 
     private val bgColor = "#6CB5FB".toColorInt()
+
+    private var cornerRadius = 0f
 
     private val cardRect = RectF()
 
@@ -28,7 +31,12 @@ class NoteCardView @JvmOverloads constructor(
     }
 
     init {
+        initConstants()
         initPaints()
+    }
+
+    private fun initConstants() {
+        cornerRadius = DEFAULT_RADIUS
     }
 
     private fun initPaints() {
@@ -63,6 +71,6 @@ class NoteCardView @JvmOverloads constructor(
 
     private fun drawCardBase(canvas: Canvas) {
         bgPaint.color = bgColor
-        canvas.drawRect(cardRect, bgPaint)
+        canvas.drawRoundRect(cardRect, cornerRadius, cornerRadius, bgPaint)
     }
 }
