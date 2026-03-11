@@ -8,15 +8,18 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
-    <com.example.noteslist.presentation.components.NoteStackView
-        android:id="@+id/noteStack"
+    <com.example.noteslist.presentation.components.NoteCardView
+        android:id="@+id/noteCard"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        android:layout_height="200dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:stackSpacing="32dp"
-        app:stackMaxVisible="3"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+
+        custom:noteBackgroundColor="#FFFFFF"
+        custom:noteCornerRadius="16dp"
+        custom:noteElevation="6dp"
         />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
