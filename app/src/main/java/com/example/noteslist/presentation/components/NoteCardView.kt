@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
@@ -113,7 +114,7 @@ class NoteCardView @JvmOverloads constructor(
         fun onReadChanged(view: NoteCardView, isRead: Boolean)
     }
 
-    private var callback: OnNoteChangeListener? = null
+    var callback: OnNoteChangeListener? = null
 
     init {
         initAttrs(attrs, defStyleAttr)
@@ -153,6 +154,44 @@ class NoteCardView @JvmOverloads constructor(
         if (currentElevation > 0.5f) {
             bgPaint.setShadowLayer(currentElevation, 0f, currentElevation / 2, shadowColor)
         }
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = resolveSize(suggestedMinimumWidth, widthMeasureSpec)
+        val usableWidth = width - paddingLeft - paddingRight - (CARD_MARGIN * 2).toInt()
+        val safeWidth = if (usableWidth > 0) usableWidth else 1
+
+        val titlePaint = TextPaint().apply { textSize = 46f }
+        val contentPaint = TextPaint().apply { textSize = 38f }
+        val datePaint = TextPaint().apply { textSize = 30f }
+
+        val titleBounds = Rect()
+        titlePaint.getTextBounds(title, 0, title.length, titleBounds)
+        val titleHeight = titleBounds.height()
+
+        val contentLayout = if (content.isNotEmpty()) {
+            StaticLayout.Builder.obtain(content, 0, content.length, contentPaint, safeWidth)
+                .setMaxLines(2)
+                .setEllipsize(TextUtils.TruncateAt.END)
+                .build()
+        } else {
+            null
+        }
+        val contentHeight = contentLayout?.height ?: 0
+
+        val dateBounds = Rect()
+        datePaint.getTextBounds(date, 0, date.length, dateBounds)
+        val dateHeight = dateBounds.height()
+
+        val headerHeight = HEADER_HEIGHT.toInt()
+        val innerPadding = PADDING_INNER.toInt()
+        val cardMargin = CARD_MARGIN.toInt()
+
+        val totalHeight = cardMargin + headerHeight + innerPadding + titleHeight + innerPadding +
+                contentHeight + innerPadding + dateHeight + cardMargin
+
+        val height = resolveSize(totalHeight, heightMeasureSpec)
+        setMeasuredDimension(width, height)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -227,6 +266,8 @@ class NoteCardView @JvmOverloads constructor(
         val x = cardRect.left + PADDING_INNER
         val y = cardRect.top + HEADER_HEIGHT + 60f
         val maxWidth = cardRect.width() - (PADDING_INNER * 2)
+
+        if (maxWidth <= 0) return
 
         val layout = StaticLayout.Builder.obtain(
             content,
