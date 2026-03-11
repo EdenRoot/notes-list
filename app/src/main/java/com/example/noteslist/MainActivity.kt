@@ -21,20 +21,6 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-
-        val text1 = binding.textView
-        val button1 = binding.button
-        var isButton1Click = false
-
-        button1.setOnClickListener {
-            isButton1Click = !isButton1Click
-            if (isButton1Click) {
-                button1.text = getString(R.string.main_button_question)
-                text1.text = getString(R.string.main_usage_viewbinding_Instead_findviewbyid)
-            } else {
-                button1.text = getString(R.string.main_button_click_me)
-                text1.text = getString(R.string.main_hello_world)
-            }
-        }
+        val noteCard1 = binding.noteCard
     }
 }
