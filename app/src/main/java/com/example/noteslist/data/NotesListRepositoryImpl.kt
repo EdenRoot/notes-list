@@ -13,7 +13,7 @@ class NotesListRepositoryImpl : NotesListRepository {
                     "блоку \"Архитектура и современный UI в Android\"",
             isRead = false,
             isImportant = true,
-            timeStamp = "11.03.2026"
+            timeStamp = "2026-03-11 10:00:00"
         ),
         Note(
             id = 2,
@@ -21,7 +21,7 @@ class NotesListRepositoryImpl : NotesListRepository {
             textNote = "RedBull, Adrenalin, Burn, Volt",
             isRead = false,
             isImportant = false,
-            timeStamp = ""
+            timeStamp = "2026-03-11 11:00:00"
         ),
         Note(
             id = 3,
@@ -29,7 +29,7 @@ class NotesListRepositoryImpl : NotesListRepository {
             textNote = "Не придумал текст, к сожалению",
             isRead = true,
             isImportant = false,
-            timeStamp = ""
+            timeStamp = "2026-03-11 12:00:00"
         ),
         Note(
             id = 4,
@@ -37,7 +37,7 @@ class NotesListRepositoryImpl : NotesListRepository {
             textNote = "Диван, Чемодан, Саквояж, Картину, Корзину, Картонку и маленькую собачонку.",
             isRead = false,
             isImportant = false,
-            timeStamp = "11.03.2026"
+            timeStamp = "2026-03-11 14:30:00"
         ),
         Note(
             id = 5,
@@ -47,7 +47,7 @@ class NotesListRepositoryImpl : NotesListRepository {
                     "Хмм...",
             isRead = false,
             isImportant = true,
-            timeStamp = "12.03.2026"
+            timeStamp = "2026-03-12 09:15:00"
         ),
         Note(
             id = 6,
@@ -55,7 +55,7 @@ class NotesListRepositoryImpl : NotesListRepository {
             textNote = "Кто такие \"подснежники\"?",
             isRead = true,
             isImportant = false,
-            timeStamp = "13.03.2026"
+            timeStamp = "2026-03-13 08:00:00"
         ),
         Note(
             id = 7,
@@ -63,7 +63,7 @@ class NotesListRepositoryImpl : NotesListRepository {
             textNote = "Фарго братьев Коэн, Большой Куш Гоблин",
             isRead = false,
             isImportant = false,
-            timeStamp = ""
+            timeStamp = "2026-03-13 09:00:00"
         ),
         Note(
             id = 8,
@@ -71,7 +71,7 @@ class NotesListRepositoryImpl : NotesListRepository {
             textNote = "Кто хранит пароль от вайфай в заметках?",
             isRead = false,
             isImportant = false,
-            timeStamp = ""
+            timeStamp = "2026-03-13 10:00:00"
         ),
         Note(
             id = 9,
@@ -79,7 +79,7 @@ class NotesListRepositoryImpl : NotesListRepository {
             textNote = "Не придумал текст, к сожалению",
             isRead = true,
             isImportant = false,
-            timeStamp = ""
+            timeStamp = "2026-03-13 11:00:00"
         ),
         Note(
             id = 10,
@@ -87,7 +87,7 @@ class NotesListRepositoryImpl : NotesListRepository {
             textNote = "Анжумания, прес качат, бегит",
             isRead = false,
             isImportant = false,
-            timeStamp = "14.03.2026"
+            timeStamp = "2026-03-14 18:30:00"
         ),
     )
 }
