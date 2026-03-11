@@ -1,5 +1,7 @@
 package com.example.noteslist.presentation.components
 
+import android.animation.ArgbEvaluator
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -17,6 +19,7 @@ import android.text.TextUtils
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.toColorInt
 import com.example.noteslist.R
@@ -31,6 +34,7 @@ class NoteCardView @JvmOverloads constructor(
     companion object {
         private const val KEY_SUPER_STATE = "superState"
         private const val KEY_IS_READ = "isRead"
+        private const val ANIM_DURATION = 300L
         private const val HEADER_HEIGHT = 120f
         private const val PADDING_INNER = 45f
         private const val CARD_MARGIN = 35f
@@ -97,6 +101,7 @@ class NoteCardView @JvmOverloads constructor(
     private val headerPath = Path()
     private val starIcon: Drawable? = ContextCompat.getDrawable(context, R.drawable.ic_star)
     private val checkIcon: Drawable? = ContextCompat.getDrawable(context, R.drawable.ic_done)
+    private var animator: ValueAnimator? = null
 
     private val bgPaint = Paint().apply { isAntiAlias = true }
     private val headerPaint = Paint().apply { isAntiAlias = true }
@@ -290,19 +295,38 @@ class NoteCardView @JvmOverloads constructor(
     }
 
     private fun startTransition(read: Boolean) {
-        currentBgColor = if (read) defaultReadBgColor else defaultBgColor
-        currentTextColor = if (read) defaultReadTextColor else defaultTextColor
-        currentHeaderColor = if (read) currentBgColor else headerColor
-        currentElevation = if (read) 0.1f else initialElevation
-        currentAlpha = if (read) 255 else 0
+        animator?.cancel()
+        val sBg = currentBgColor
+        val tBg = if (read) defaultReadBgColor else defaultBgColor
+        val sTxt = currentTextColor
+        val tTxt = if (read) defaultReadTextColor else defaultTextColor
+        val sHdr = currentHeaderColor
+        val tHdr = if (read) tBg else headerColor
+        val sElev = currentElevation
+        val tElev = if (read) 0.1f else initialElevation
+        val sAlpha = currentAlpha
+        val tAlpha = if (read) 255 else 0
 
-        if (currentElevation > 0.5f) {
-            bgPaint.setShadowLayer(currentElevation, 0f, currentElevation / 2, shadowColor)
-        } else {
-            bgPaint.clearShadowLayer()
+        val eval = ArgbEvaluator()
+        animator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = ANIM_DURATION
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                val f = it.animatedFraction
+                currentBgColor = eval.evaluate(f, sBg, tBg) as Int
+                currentTextColor = eval.evaluate(f, sTxt, tTxt) as Int
+                currentHeaderColor = eval.evaluate(f, sHdr, tHdr) as Int
+                currentElevation = sElev + (tElev - sElev) * f
+                currentAlpha = (sAlpha + (tAlpha - sAlpha) * f).toInt()
+
+                if (currentElevation > 0.5f) {
+                    bgPaint.setShadowLayer(currentElevation, 0f, currentElevation / 2, shadowColor)
+                } else bgPaint.clearShadowLayer()
+
+                invalidate()
+            }
+            start()
         }
-
-        invalidate()
     }
 
     override fun onSaveInstanceState(): Parcelable {
