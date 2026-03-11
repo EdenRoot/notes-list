@@ -4,9 +4,12 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.text.StaticLayout
 import android.text.TextPaint
+import android.text.TextUtils
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
@@ -23,7 +26,15 @@ class NoteCardView @JvmOverloads constructor(
         private const val CARD_HEIGHT = 380f
         private const val DEFAULT_RADIUS = 24f
         private const val PADDING_INNER = 50f
+        private const val HEADER_HEIGHT = 120f
+        private const val CARD_MARGIN = 35f
+        private const val SHADOW_COLOR = 0x40000000
     }
+
+    private var defElevation = 15f
+    private val headerColor = "#6CB5FB".toColorInt()
+
+    private val headerPath = Path()
 
     private var title = "Заголовок"
     private var content =
@@ -64,6 +75,7 @@ class NoteCardView @JvmOverloads constructor(
     init {
         initConstants()
         initPaints()
+        setLayerType(LAYER_TYPE_SOFTWARE, null)
     }
 
     private fun initConstants() {
@@ -76,8 +88,9 @@ class NoteCardView @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val desiredWidth = CARD_WIDTH.toInt() + paddingLeft + paddingRight
-        val desiredHeight = CARD_HEIGHT.toInt() + paddingTop + paddingBottom
+        val marginBonus = (CARD_MARGIN * 2).toInt()
+        val desiredWidth = CARD_WIDTH.toInt() + paddingLeft + paddingRight + marginBonus
+        val desiredHeight = CARD_HEIGHT.toInt() + paddingTop + paddingBottom + marginBonus
 
         val width = resolveSize(desiredWidth, widthMeasureSpec)
         val height = resolveSize(desiredHeight, heightMeasureSpec)
@@ -87,38 +100,72 @@ class NoteCardView @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        cardRect.set(0f, 0f, w.toFloat(), h.toFloat())
+        cardRect.set(CARD_MARGIN, CARD_MARGIN, w - CARD_MARGIN, h - CARD_MARGIN)
+
+        headerPath.reset()
+        headerPath.addRoundRect(
+            RectF(cardRect.left, cardRect.top, cardRect.right, cardRect.top + HEADER_HEIGHT),
+            floatArrayOf(
+                DEFAULT_RADIUS, DEFAULT_RADIUS,
+                DEFAULT_RADIUS, DEFAULT_RADIUS,
+                0f, 0f,
+                0f, 0f
+            ),
+            Path.Direction.CW
+        )
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         drawCardBase(canvas)
+        drawHeader(canvas)
         drawNoteContent(canvas)
     }
 
     private fun drawNoteContent(canvas: Canvas) {
+        val maxWidth = (cardRect.width() - PADDING_INNER * 2).toInt()
         val startX = cardRect.left + PADDING_INNER
+        val titleY = cardRect.top + 70f
         var textOffset = 0f
 
         if (isImportant) {
             starIcon?.let {
                 val size = 50
-                val top = (cardRect.top + PADDING_INNER - 10).toInt()
+                val top = (titleY - size + 10).toInt()
                 it.setBounds(startX.toInt(), top, (startX + size).toInt(), top + size)
                 it.draw(canvas)
                 textOffset = size + 15f
             }
         }
 
-        canvas.drawText(title, startX + textOffset, cardRect.top + PADDING_INNER + 40f, titlePaint)
+        val ellipsizedTitle =
+            TextUtils.ellipsize(title, titlePaint, maxWidth - textOffset, TextUtils.TruncateAt.END)
+        canvas.drawText(ellipsizedTitle.toString(), startX + textOffset, titleY, titlePaint)
 
-        canvas.drawText(content, startX, cardRect.top + PADDING_INNER + 110f, contentPaint)
+        val contentY = titleY + 80f
 
-        canvas.drawText(date, startX, cardRect.bottom - PADDING_INNER, datePaint)
+        val layout = StaticLayout.Builder.obtain(content, 0, content.length, contentPaint, maxWidth)
+            .setMaxLines(2)
+            .setEllipsize(TextUtils.TruncateAt.END)
+            .build()
+
+        canvas.save()
+        canvas.translate(startX, contentY)
+        layout.draw(canvas)
+        canvas.restore()
+
+        canvas.drawText(date, startX, cardRect.bottom - 35f, datePaint)
     }
 
     private fun drawCardBase(canvas: Canvas) {
         bgPaint.color = bgColor
+        bgPaint.setShadowLayer(defElevation, 0f, defElevation / 2, SHADOW_COLOR)
         canvas.drawRoundRect(cardRect, cornerRadius, cornerRadius, bgPaint)
+        bgPaint.clearShadowLayer()
+    }
+
+    private fun drawHeader(canvas: Canvas) {
+        bgPaint.color = headerColor
+        canvas.drawPath(headerPath, bgPaint)
     }
 }
