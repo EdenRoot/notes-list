@@ -5,10 +5,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.noteslist.data.NotesListRepositoryImpl
 import com.example.noteslist.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
+
+    val repositoryItems = NotesListRepositoryImpl().getItems()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,5 +25,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         val noteCard1 = binding.noteCard
+
+        noteCard1.note = repositoryItems[0]
     }
 }
