@@ -9,10 +9,13 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import android.os.Bundle
+import android.os.Parcelable
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.toColorInt
@@ -26,6 +29,8 @@ class NoteCardView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     companion object {
+        private const val KEY_SUPER_STATE = "superState"
+        private const val KEY_IS_READ = "isRead"
         private const val HEADER_HEIGHT = 120f
         private const val PADDING_INNER = 45f
         private const val CARD_MARGIN = 35f
@@ -41,11 +46,14 @@ class NoteCardView @JvmOverloads constructor(
                 content = it.textNote
                 date = it.timeStamp
                 isImportant = it.isImportant
+                isRead = it.isRead
             }
         }
 
     private val defaultBgColor = Color.WHITE
+    private val defaultReadBgColor = "#F2F2F7".toColorInt()
     private val defaultTextColor = Color.BLACK
+    private val defaultReadTextColor = Color.GRAY
     private val headerColor = "#7EBFFF".toColorInt()
     private val shadowColor = 0x40000000
     private var initialCornerRadius = 24f
@@ -68,20 +76,39 @@ class NoteCardView @JvmOverloads constructor(
             field = value; invalidate()
         }
 
+    private var _isRead = false
+    var isRead: Boolean
+        get() = _isRead
+        set(value) {
+            if (_isRead != value) {
+                _isRead = value
+                callback?.onReadChanged(this, _isRead)
+                startTransition(value)
+            }
+        }
+
     private var currentBgColor = defaultBgColor
     private var currentTextColor = defaultTextColor
     private var currentHeaderColor = headerColor
+    private var currentAlpha = 0
     private var currentElevation = 15f
 
     private val cardRect = RectF()
     private val headerPath = Path()
     private val starIcon: Drawable? = ContextCompat.getDrawable(context, R.drawable.ic_star)
+    private val checkIcon: Drawable? = ContextCompat.getDrawable(context, R.drawable.ic_done)
 
     private val bgPaint = Paint().apply { isAntiAlias = true }
     private val headerPaint = Paint().apply { isAntiAlias = true }
     private val titleTextPaint = TextPaint().apply { isAntiAlias = true }
     private val contentTextPaint = TextPaint().apply { isAntiAlias = true }
     private val dateTextPaint = TextPaint().apply { isAntiAlias = true }
+
+    interface OnNoteChangeListener {
+        fun onReadChanged(view: NoteCardView, isRead: Boolean)
+    }
+
+    private var callback: OnNoteChangeListener? = null
 
     init {
         initAttrs(attrs, defStyleAttr)
@@ -96,13 +123,15 @@ class NoteCardView @JvmOverloads constructor(
                 content = getString(R.styleable.NoteCardView_noteContent) ?: ""
                 date = getString(R.styleable.NoteCardView_noteDate) ?: ""
                 isImportant = getBoolean(R.styleable.NoteCardView_isImportant, false)
+                _isRead = getBoolean(R.styleable.NoteCardView_isRead, false)
                 initialCornerRadius = getDimension(R.styleable.NoteCardView_noteCornerRadius, 24f)
                 initialElevation = getDimension(R.styleable.NoteCardView_noteElevation, 6f)
 
-                currentBgColor = defaultBgColor
-                currentTextColor = defaultTextColor
-                currentHeaderColor = headerColor
-                currentElevation = initialElevation
+                currentBgColor = if (_isRead) defaultReadBgColor else defaultBgColor
+                currentTextColor = if (_isRead) defaultReadTextColor else defaultTextColor
+                currentHeaderColor = if (_isRead) currentBgColor else headerColor
+                currentAlpha = if (_isRead) 255 else 0
+                currentElevation = if (_isRead) 0.1f else initialElevation
             } finally {
                 recycle()
             }
@@ -153,6 +182,7 @@ class NoteCardView @JvmOverloads constructor(
         drawHeader(canvas)
         drawTitle(canvas)
         drawContent(canvas)
+        drawFooter(canvas)
     }
 
     private fun drawCardBase(canvas: Canvas) {
@@ -186,7 +216,7 @@ class NoteCardView @JvmOverloads constructor(
 
         contentTextPaint.apply {
             textSize = 38f
-            color = Color.parseColor("#444444")
+            color = if (isRead) defaultReadTextColor else Color.parseColor("#444444")
         }
 
         val x = cardRect.left + PADDING_INNER
@@ -229,5 +259,66 @@ class NoteCardView @JvmOverloads constructor(
                 contentTextPaint.shader = null
             }
         }
+    }
+
+    private fun drawFooter(canvas: Canvas) {
+        canvas.drawText(date, cardRect.left + PADDING_INNER, cardRect.bottom - 45f, dateTextPaint)
+        if (currentAlpha > 0) {
+            checkIcon?.let {
+                it.alpha = currentAlpha
+                it.setTint(Color.parseColor("#4CD964"))
+                val r = cardRect.right.toInt() - 40
+                val b = cardRect.bottom.toInt() - 40
+                it.setBounds(r - 45, b - 45, r, b)
+                it.draw(canvas)
+            }
+        }
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_UP) {
+            performClick()
+            isRead = !isRead
+            return true
+        }
+        return true
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
+    }
+
+    private fun startTransition(read: Boolean) {
+        currentBgColor = if (read) defaultReadBgColor else defaultBgColor
+        currentTextColor = if (read) defaultReadTextColor else defaultTextColor
+        currentHeaderColor = if (read) currentBgColor else headerColor
+        currentElevation = if (read) 0.1f else initialElevation
+        currentAlpha = if (read) 255 else 0
+
+        if (currentElevation > 0.5f) {
+            bgPaint.setShadowLayer(currentElevation, 0f, currentElevation / 2, shadowColor)
+        } else {
+            bgPaint.clearShadowLayer()
+        }
+
+        invalidate()
+    }
+
+    override fun onSaveInstanceState(): Parcelable {
+        return Bundle().apply {
+            putParcelable(KEY_SUPER_STATE, super.onSaveInstanceState())
+            putBoolean(KEY_IS_READ, isRead)
+        }
+    }
+
+    override fun onRestoreInstanceState(state: Parcelable) {
+        if (state is Bundle) {
+            _isRead = state.getBoolean(KEY_IS_READ)
+            super.onRestoreInstanceState(state.getParcelable(KEY_SUPER_STATE))
+            currentBgColor = if (_isRead) defaultReadBgColor else defaultBgColor
+            currentAlpha = if (_isRead) 255 else 0
+            invalidate()
+        } else super.onRestoreInstanceState(state)
     }
 }

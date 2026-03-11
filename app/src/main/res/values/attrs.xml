@@ -5,6 +5,7 @@
         <attr name="noteContent" format="string" />
         <attr name="noteDate" format="string" />
         <attr name="isImportant" format="boolean" />
+        <attr name="isRead" format="boolean" />
 
         <attr name="noteBackgroundColor" format="color" />
         <attr name="noteHeaderColor" format="color" />
