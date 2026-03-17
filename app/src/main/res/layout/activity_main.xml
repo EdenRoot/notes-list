@@ -10,7 +10,7 @@
 
     <com.example.noteslist.presentation.components.NoteCardView
         android:id="@+id/noteCard"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="200dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
