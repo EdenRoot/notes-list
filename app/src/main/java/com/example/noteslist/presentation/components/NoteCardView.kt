@@ -42,17 +42,15 @@ class NoteCardView @JvmOverloads constructor(
         private const val STAR_SIZE = 46
     }
 
-    var note: Note? = null
-        set(value) {
-            field = value
-            value?.let {
-                title = it.title
-                content = it.textNote
-                date = it.timeStamp
-                isImportant = it.isImportant
-                isRead = it.isRead
-            }
+    fun setNote(note: Note?) {
+        note?.let {
+            title = it.title
+            content = it.textNote
+            date = it.timeStamp
+            isImportant = it.isImportant
+            isRead = it.isRead
         }
+    }
 
     private val defaultBgColor = Color.WHITE
     private val defaultReadBgColor = "#F2F2F7".toColorInt()
@@ -64,26 +62,26 @@ class NoteCardView @JvmOverloads constructor(
     private var initialElevation = 6f
 
     var title: String = ""
-        set(value) {
+        private set(value) {
             field = value; invalidate()
         }
     var content: String = ""
-        set(value) {
+        private set(value) {
             field = value; invalidate()
         }
     var date: String = ""
-        set(value) {
+        private set(value) {
             field = value; invalidate()
         }
     var isImportant: Boolean = false
-        set(value) {
+        private set(value) {
             field = value; invalidate()
         }
 
     private var _isRead = false
     var isRead: Boolean
         get() = _isRead
-        set(value) {
+        private set(value) {
             if (_isRead != value) {
                 _isRead = value
                 callback?.onReadChanged(this, _isRead)
