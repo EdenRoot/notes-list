@@ -21,7 +21,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.toColorInt
 import com.example.noteslist.R
 import com.example.noteslist.domain.model.Note
 
@@ -52,12 +51,12 @@ class NoteCardView @JvmOverloads constructor(
         }
     }
 
-    private val defaultBgColor = Color.WHITE
-    private val defaultReadBgColor = "#F2F2F7".toColorInt()
-    private val defaultTextColor = Color.BLACK
-    private val defaultReadTextColor = Color.GRAY
-    private val headerColor = "#7EBFFF".toColorInt()
-    private val shadowColor = 0x40000000
+    private var defaultBgColor = 0
+    private var defaultReadBgColor = 0
+    private var defaultTextColor = 0
+    private var defaultReadTextColor = 0
+    private var defaultHeaderColor = 0
+    private var shadowColor = 0
     private var initialCornerRadius = 24f
     private var initialElevation = 6f
 
@@ -89,11 +88,11 @@ class NoteCardView @JvmOverloads constructor(
             }
         }
 
-    private var currentBgColor = defaultBgColor
-    private var currentTextColor = defaultTextColor
-    private var currentHeaderColor = headerColor
+    private var currentBgColor = 0
+    private var currentTextColor = 0
+    private var currentHeaderColor = 0
     private var currentAlpha = 0
-    private var currentElevation = 15f
+    private var currentElevation = 0f
 
     private val cardRect = RectF()
     private val headerPath = Path()
@@ -122,6 +121,24 @@ class NoteCardView @JvmOverloads constructor(
     private fun initAttrs(attrs: AttributeSet?, defStyle: Int) {
         context.obtainStyledAttributes(attrs, R.styleable.NoteCardView, defStyle, 0).apply {
             try {
+                defaultBgColor = getColor(
+                    R.styleable.NoteCardView_noteBackgroundColor,
+                    ContextCompat.getColor(context, R.color.md_theme_surface)
+                )
+                defaultReadBgColor =
+                    ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLow)
+                defaultTextColor = getColor(
+                    R.styleable.NoteCardView_noteTextColor,
+                    ContextCompat.getColor(context, R.color.md_theme_onSurface)
+                )
+                defaultReadTextColor =
+                    ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant)
+                defaultHeaderColor = getColor(
+                    R.styleable.NoteCardView_noteHeaderColor,
+                    ContextCompat.getColor(context, R.color.md_theme_primary)
+                )
+                shadowColor = ContextCompat.getColor(context, R.color.md_theme_scrim)
+
                 title = getString(R.styleable.NoteCardView_noteTitle) ?: ""
                 content = getString(R.styleable.NoteCardView_noteContent) ?: ""
                 date = getString(R.styleable.NoteCardView_noteDate) ?: ""
@@ -132,7 +149,7 @@ class NoteCardView @JvmOverloads constructor(
 
                 currentBgColor = if (_isRead) defaultReadBgColor else defaultBgColor
                 currentTextColor = if (_isRead) defaultReadTextColor else defaultTextColor
-                currentHeaderColor = if (_isRead) currentBgColor else headerColor
+                currentHeaderColor = if (_isRead) currentBgColor else defaultHeaderColor
                 currentAlpha = if (_isRead) 255 else 0
                 currentElevation = if (_isRead) 0.1f else initialElevation
             } finally {
@@ -189,17 +206,20 @@ class NoteCardView @JvmOverloads constructor(
     }
 
     private fun drawCardBase(canvas: Canvas) {
-        bgPaint.color = currentBgColor
+        bgPaint.color = if (isRead) defaultReadBgColor else currentBgColor
         canvas.drawRoundRect(cardRect, initialCornerRadius, initialCornerRadius, bgPaint)
     }
 
     private fun drawHeader(canvas: Canvas) {
-        headerPaint.color = currentHeaderColor
+        headerPaint.color = if (isRead) defaultReadBgColor else currentHeaderColor
         canvas.drawPath(headerPath, headerPaint)
     }
 
     private fun drawTitle(canvas: Canvas) {
-        titleTextPaint.apply { color = currentTextColor; textSize = 46f }
+        titleTextPaint.apply {
+            textSize = 46f
+            color = if (isRead) defaultReadTextColor else currentTextColor
+        }
         val startX = cardRect.left + PADDING_INNER
         val titleY = cardRect.top + 75f
         var offset = 0f
@@ -219,7 +239,7 @@ class NoteCardView @JvmOverloads constructor(
 
         contentTextPaint.apply {
             textSize = 38f
-            color = if (isRead) defaultReadTextColor else Color.parseColor("#444444")
+            color = if (isRead) defaultReadTextColor else defaultTextColor
         }
 
         val x = cardRect.left + PADDING_INNER
@@ -227,19 +247,12 @@ class NoteCardView @JvmOverloads constructor(
         val maxWidth = cardRect.width() - (PADDING_INNER * 2)
 
         val layout = StaticLayout.Builder.obtain(
-            content,
-            0,
-            content.length,
-            contentTextPaint,
-            maxWidth.toInt()
+            content, 0, content.length, contentTextPaint, maxWidth.toInt()
         ).build()
 
         if (layout.lineCount > 0) {
             canvas.drawText(
-                content.substring(0, layout.getLineEnd(0)).trim(),
-                x,
-                y,
-                contentTextPaint
+                content.substring(0, layout.getLineEnd(0)).trim(), x, y, contentTextPaint
             )
 
             if (layout.lineCount > 1) {
@@ -269,7 +282,6 @@ class NoteCardView @JvmOverloads constructor(
         if (currentAlpha > 0) {
             checkIcon?.let {
                 it.alpha = currentAlpha
-                it.setTint(Color.parseColor("#4CD964"))
                 val r = cardRect.right.toInt() - 40
                 val b = cardRect.bottom.toInt() - 40
                 it.setBounds(r - 45, b - 45, r, b)
@@ -299,7 +311,7 @@ class NoteCardView @JvmOverloads constructor(
         val sTxt = currentTextColor
         val tTxt = if (read) defaultReadTextColor else defaultTextColor
         val sHdr = currentHeaderColor
-        val tHdr = if (read) tBg else headerColor
+        val tHdr = if (read) tBg else defaultHeaderColor
         val sElev = currentElevation
         val tElev = if (read) 0.1f else initialElevation
         val sAlpha = currentAlpha

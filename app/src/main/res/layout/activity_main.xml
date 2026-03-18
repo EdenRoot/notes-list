@@ -17,7 +17,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
 
-        custom:noteBackgroundColor="#FFFFFF"
         custom:noteCornerRadius="16dp"
         custom:noteElevation="6dp"
         />
