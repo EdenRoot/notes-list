@@ -77,13 +77,11 @@ class NoteCardView @JvmOverloads constructor(
             field = value; invalidate()
         }
 
-    private var _isRead = false
-    var isRead: Boolean
-        get() = _isRead
+    var isRead: Boolean = false
         private set(value) {
-            if (_isRead != value) {
-                _isRead = value
-                callback?.onReadChanged(this, _isRead)
+            if (field != value) {
+                field = value
+                callback?.onReadChanged(this, field)
                 startTransition(value)
             }
         }
@@ -143,15 +141,15 @@ class NoteCardView @JvmOverloads constructor(
                 content = getString(R.styleable.NoteCardView_noteContent) ?: ""
                 date = getString(R.styleable.NoteCardView_noteDate) ?: ""
                 isImportant = getBoolean(R.styleable.NoteCardView_isImportant, false)
-                _isRead = getBoolean(R.styleable.NoteCardView_isRead, false)
+                isRead = getBoolean(R.styleable.NoteCardView_isRead, false)
                 initialCornerRadius = getDimension(R.styleable.NoteCardView_noteCornerRadius, 24f)
                 initialElevation = getDimension(R.styleable.NoteCardView_noteElevation, 6f)
 
-                currentBgColor = if (_isRead) defaultReadBgColor else defaultBgColor
-                currentTextColor = if (_isRead) defaultReadTextColor else defaultTextColor
-                currentHeaderColor = if (_isRead) currentBgColor else defaultHeaderColor
-                currentAlpha = if (_isRead) 255 else 0
-                currentElevation = if (_isRead) 0.1f else initialElevation
+                currentBgColor = if (isRead) defaultReadBgColor else defaultBgColor
+                currentTextColor = if (isRead) defaultReadTextColor else defaultTextColor
+                currentHeaderColor = if (isRead) currentBgColor else defaultHeaderColor
+                currentAlpha = if (isRead) 255 else 0
+                currentElevation = if (isRead) 0.1f else initialElevation
             } finally {
                 recycle()
             }
@@ -348,10 +346,10 @@ class NoteCardView @JvmOverloads constructor(
 
     override fun onRestoreInstanceState(state: Parcelable) {
         if (state is Bundle) {
-            _isRead = state.getBoolean(KEY_IS_READ)
+            isRead = state.getBoolean(KEY_IS_READ)
             super.onRestoreInstanceState(state.getParcelable(KEY_SUPER_STATE))
-            currentBgColor = if (_isRead) defaultReadBgColor else defaultBgColor
-            currentAlpha = if (_isRead) 255 else 0
+            currentBgColor = if (isRead) defaultReadBgColor else defaultBgColor
+            currentAlpha = if (isRead) 255 else 0
             invalidate()
         } else super.onRestoreInstanceState(state)
     }
