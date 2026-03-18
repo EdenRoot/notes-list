@@ -34,11 +34,11 @@ class NoteCardView @JvmOverloads constructor(
         private const val KEY_SUPER_STATE = "superState"
         private const val KEY_IS_READ = "isRead"
         private const val ANIM_DURATION = 300L
-        private const val HEADER_HEIGHT = 120f
-        private const val PADDING_INNER = 45f
-        private const val CARD_MARGIN = 35f
-        private const val FADE_WIDTH = 120f
-        private const val STAR_SIZE = 46
+        private const val HEADER_HEIGHT = 46f
+        private const val PADDING_INNER = 18f
+        private const val CARD_MARGIN = 12f
+        private const val FADE_WIDTH = 40f
+        private const val STAR_SIZE = 16f
     }
 
     interface OnNoteChangeListener {
@@ -71,6 +71,14 @@ class NoteCardView @JvmOverloads constructor(
                 startTransition(value)
             }
         }
+    private val density = resources.displayMetrics.density
+
+    private val headerHeightPx = dp(Companion.HEADER_HEIGHT)
+    private val paddingInnerPx = dp(Companion.PADDING_INNER)
+    private val cardMarginPx = dp(Companion.CARD_MARGIN)
+    private val fadeWidthPx = dp(Companion.FADE_WIDTH)
+    private val starSizePx = dp(Companion.STAR_SIZE)
+
     private var defaultBgColor = 0
     private var defaultReadBgColor = 0
     private var defaultTextColor = 0
@@ -221,12 +229,12 @@ class NoteCardView @JvmOverloads constructor(
 
     private fun updateGeometry(w: Float, h: Float) {
         cardRect.set(
-            CARD_MARGIN,
-            CARD_MARGIN, w - CARD_MARGIN, h - CARD_MARGIN
+            cardMarginPx,
+            cardMarginPx, w - cardMarginPx, h - cardMarginPx
         )
         headerPath.reset()
         headerPath.addRoundRect(
-            RectF(cardRect.left, cardRect.top, cardRect.right, cardRect.top + HEADER_HEIGHT),
+            RectF(cardRect.left, cardRect.top, cardRect.right, cardRect.top + headerHeightPx),
             floatArrayOf(
                 initialCornerRadius,
                 initialCornerRadius,
@@ -256,16 +264,16 @@ class NoteCardView @JvmOverloads constructor(
             textSize = 46f
             color = if (isRead) defaultReadTextColor else currentTextColor
         }
-        val startX = cardRect.left + PADDING_INNER
+        val startX = cardRect.left + paddingInnerPx
         val titleY = cardRect.top + 75f
         var offset = 0f
 
         if (isImportant) {
             starIcon?.let {
-                val top = (titleY - STAR_SIZE + 5).toInt()
-                it.setBounds(startX.toInt(), top, (startX + STAR_SIZE).toInt(), top + STAR_SIZE)
+                val top = (titleY - starSizePx + 5).toInt()
+                it.setBounds(startX.toInt(), top, (startX + starSizePx).toInt(), (top + starSizePx).toInt())
                 it.draw(canvas)
-                offset = STAR_SIZE + 15f
+                offset = starSizePx + 15f
             }
         }
         canvas.drawText(title, startX + offset, titleY, titleTextPaint)
@@ -278,9 +286,9 @@ class NoteCardView @JvmOverloads constructor(
             color = if (isRead) defaultReadTextColor else defaultTextColor
         }
 
-        val x = cardRect.left + PADDING_INNER
-        val y = cardRect.top + HEADER_HEIGHT + 60f
-        val maxWidth = cardRect.width() - (PADDING_INNER * 2)
+        val x = cardRect.left + paddingInnerPx
+        val y = cardRect.top + headerHeightPx + 60f
+        val maxWidth = cardRect.width() - (paddingInnerPx * 2)
 
         val layout = StaticLayout.Builder.obtain(
             content, 0, content.length, contentTextPaint, maxWidth.toInt()
@@ -298,7 +306,7 @@ class NoteCardView @JvmOverloads constructor(
                 ).toString().replace("…", "..")
 
                 contentTextPaint.shader = LinearGradient(
-                    x + maxWidth - FADE_WIDTH,
+                    x + maxWidth - fadeWidthPx,
                     0f,
                     x + maxWidth,
                     0f,
@@ -314,7 +322,7 @@ class NoteCardView @JvmOverloads constructor(
     }
 
     private fun drawFooter(canvas: Canvas) {
-        canvas.drawText(date, cardRect.left + PADDING_INNER, cardRect.bottom - 45f, dateTextPaint)
+        canvas.drawText(date, cardRect.left + paddingInnerPx, cardRect.bottom - 45f, dateTextPaint)
         if (currentAlpha > 0) {
             checkIcon?.let {
                 it.alpha = currentAlpha
@@ -360,4 +368,6 @@ class NoteCardView @JvmOverloads constructor(
             start()
         }
     }
+
+    private fun dp(value: Float): Float = value * density
 }
