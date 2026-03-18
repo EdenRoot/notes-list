@@ -98,11 +98,11 @@ class NoteCardView @JvmOverloads constructor(
     private val checkIcon: Drawable? by lazy { ContextCompat.getDrawable(context, R.drawable.ic_done) }
     private var animator: ValueAnimator? = null
 
-    private val bgPaint = Paint().apply { isAntiAlias = true }
-    private val headerPaint = Paint().apply { isAntiAlias = true }
-    private val titleTextPaint = TextPaint().apply { isAntiAlias = true }
-    private val contentTextPaint = TextPaint().apply { isAntiAlias = true }
-    private val dateTextPaint = TextPaint().apply { isAntiAlias = true }
+    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val titleTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
+    private val contentTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
+    private val dateTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
 
     interface OnNoteChangeListener {
         fun onReadChanged(view: NoteCardView, isRead: Boolean)
