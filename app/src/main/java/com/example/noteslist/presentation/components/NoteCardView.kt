@@ -94,8 +94,8 @@ class NoteCardView @JvmOverloads constructor(
 
     private val cardRect = RectF()
     private val headerPath = Path()
-    private val starIcon: Drawable? = ContextCompat.getDrawable(context, R.drawable.ic_star)
-    private val checkIcon: Drawable? = ContextCompat.getDrawable(context, R.drawable.ic_done)
+    private val starIcon: Drawable? by lazy { ContextCompat.getDrawable(context, R.drawable.ic_star) }
+    private val checkIcon: Drawable? by lazy { ContextCompat.getDrawable(context, R.drawable.ic_done) }
     private var animator: ValueAnimator? = null
 
     private val bgPaint = Paint().apply { isAntiAlias = true }
