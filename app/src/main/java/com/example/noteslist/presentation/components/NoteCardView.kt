@@ -41,24 +41,9 @@ class NoteCardView @JvmOverloads constructor(
         private const val STAR_SIZE = 46
     }
 
-    fun setNote(note: Note?) {
-        note?.let {
-            title = it.title
-            content = it.textNote
-            date = it.timeStamp
-            isImportant = it.isImportant
-            isRead = it.isRead
-        }
+    interface OnNoteChangeListener {
+        fun onReadChanged(view: NoteCardView, isRead: Boolean)
     }
-
-    private var defaultBgColor = 0
-    private var defaultReadBgColor = 0
-    private var defaultTextColor = 0
-    private var defaultReadTextColor = 0
-    private var defaultHeaderColor = 0
-    private var shadowColor = 0
-    private var initialCornerRadius = 24f
-    private var initialElevation = 6f
 
     var title: String = ""
         private set(value) {
@@ -72,6 +57,7 @@ class NoteCardView @JvmOverloads constructor(
         private set(value) {
             field = value; invalidate()
         }
+
     var isImportant: Boolean = false
         private set(value) {
             field = value; invalidate()
@@ -85,6 +71,15 @@ class NoteCardView @JvmOverloads constructor(
                 startTransition(value)
             }
         }
+    private var defaultBgColor = 0
+    private var defaultReadBgColor = 0
+    private var defaultTextColor = 0
+    private var defaultReadTextColor = 0
+    private var defaultHeaderColor = 0
+    private var shadowColor = 0
+    private var initialCornerRadius = 24f
+
+    private var initialElevation = 6f
 
     private var currentBgColor = 0
     private var currentTextColor = 0
@@ -104,16 +99,66 @@ class NoteCardView @JvmOverloads constructor(
     private val contentTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
     private val dateTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
 
-    interface OnNoteChangeListener {
-        fun onReadChanged(view: NoteCardView, isRead: Boolean)
-    }
-
     private var callback: OnNoteChangeListener? = null
 
     init {
         initAttrs(attrs, defStyleAttr)
         initPaints()
         setLayerType(LAYER_TYPE_SOFTWARE, null)
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        updateGeometry(w.toFloat(), h.toFloat())
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        drawCardBase(canvas)
+        drawHeader(canvas)
+        drawTitle(canvas)
+        drawContent(canvas)
+        drawFooter(canvas)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_UP) {
+            performClick()
+            isRead = !isRead
+            return true
+        }
+        return true
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
+    }
+
+    override fun onSaveInstanceState(): Parcelable {
+        return Bundle().apply {
+            putParcelable(KEY_SUPER_STATE, super.onSaveInstanceState())
+            putBoolean(KEY_IS_READ, isRead)
+        }
+    }
+
+    override fun onRestoreInstanceState(state: Parcelable) {
+        if (state is Bundle) {
+            isRead = state.getBoolean(KEY_IS_READ)
+            super.onRestoreInstanceState(state.getParcelable(KEY_SUPER_STATE))
+            currentBgColor = if (isRead) defaultReadBgColor else defaultBgColor
+            currentAlpha = if (isRead) 255 else 0
+            invalidate()
+        } else super.onRestoreInstanceState(state)
+    }
+
+    fun setNote(note: Note?) {
+        note?.let {
+            title = it.title
+            content = it.textNote
+            date = it.timeStamp
+            isImportant = it.isImportant
+            isRead = it.isRead
+        }
     }
 
     private fun initAttrs(attrs: AttributeSet?, defStyle: Int) {
@@ -168,11 +213,6 @@ class NoteCardView @JvmOverloads constructor(
         }
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
-        updateGeometry(w.toFloat(), h.toFloat())
-    }
-
     private fun updateGeometry(w: Float, h: Float) {
         cardRect.set(
             CARD_MARGIN,
@@ -193,14 +233,6 @@ class NoteCardView @JvmOverloads constructor(
             ),
             Path.Direction.CW
         )
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        drawCardBase(canvas)
-        drawHeader(canvas)
-        drawTitle(canvas)
-        drawContent(canvas)
-        drawFooter(canvas)
     }
 
     private fun drawCardBase(canvas: Canvas) {
@@ -288,20 +320,6 @@ class NoteCardView @JvmOverloads constructor(
         }
     }
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.action == MotionEvent.ACTION_UP) {
-            performClick()
-            isRead = !isRead
-            return true
-        }
-        return true
-    }
-
-    override fun performClick(): Boolean {
-        super.performClick()
-        return true
-    }
-
     private fun startTransition(read: Boolean) {
         animator?.cancel()
         val sBg = currentBgColor
@@ -335,22 +353,5 @@ class NoteCardView @JvmOverloads constructor(
             }
             start()
         }
-    }
-
-    override fun onSaveInstanceState(): Parcelable {
-        return Bundle().apply {
-            putParcelable(KEY_SUPER_STATE, super.onSaveInstanceState())
-            putBoolean(KEY_IS_READ, isRead)
-        }
-    }
-
-    override fun onRestoreInstanceState(state: Parcelable) {
-        if (state is Bundle) {
-            isRead = state.getBoolean(KEY_IS_READ)
-            super.onRestoreInstanceState(state.getParcelable(KEY_SUPER_STATE))
-            currentBgColor = if (isRead) defaultReadBgColor else defaultBgColor
-            currentAlpha = if (isRead) 255 else 0
-            invalidate()
-        } else super.onRestoreInstanceState(state)
     }
 }
