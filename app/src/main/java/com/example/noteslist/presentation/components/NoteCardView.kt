@@ -77,9 +77,9 @@ class NoteCardView @JvmOverloads constructor(
     private var defaultReadTextColor = 0
     private var defaultHeaderColor = 0
     private var shadowColor = 0
-    private var initialCornerRadius = 24f
+    private var initialCornerRadius = 0f
 
-    private var initialElevation = 6f
+    private var initialElevation = 0f
 
     private var currentBgColor = 0
     private var currentTextColor = 0
@@ -187,8 +187,14 @@ class NoteCardView @JvmOverloads constructor(
                 date = getString(R.styleable.NoteCardView_noteDate) ?: ""
                 isImportant = getBoolean(R.styleable.NoteCardView_isImportant, false)
                 isRead = getBoolean(R.styleable.NoteCardView_isRead, false)
-                initialCornerRadius = getDimension(R.styleable.NoteCardView_noteCornerRadius, 24f)
-                initialElevation = getDimension(R.styleable.NoteCardView_noteElevation, 6f)
+                initialCornerRadius = getDimension(
+                    R.styleable.NoteCardView_noteCornerRadius,
+                    resources.getDimension(R.dimen.note_corner_radius_default)
+                )
+                initialElevation = getDimension(
+                    R.styleable.NoteCardView_noteElevation,
+                    resources.getDimension(R.dimen.note_elevation_default)
+                )
 
                 currentBgColor = if (isRead) defaultReadBgColor else defaultBgColor
                 currentTextColor = if (isRead) defaultReadTextColor else defaultTextColor
