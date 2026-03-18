@@ -103,8 +103,12 @@ class NoteCardView @JvmOverloads constructor(
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val titleTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
-    private val contentTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
+    private val titleTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = dp(17.5f)
+    }
+    private val contentTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG). apply {
+        textSize = dp(14.5f)
+    }
     private val dateTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
 
     private var callback: OnNoteChangeListener? = null
@@ -260,10 +264,6 @@ class NoteCardView @JvmOverloads constructor(
     }
 
     private fun drawTitle(canvas: Canvas) {
-        titleTextPaint.apply {
-            textSize = 46f
-            color = if (isRead) defaultReadTextColor else currentTextColor
-        }
         val startX = cardRect.left + paddingInnerPx
         val titleY = cardRect.top + 75f
         var offset = 0f
@@ -280,12 +280,6 @@ class NoteCardView @JvmOverloads constructor(
     }
 
     private fun drawContent(canvas: Canvas) {
-
-        contentTextPaint.apply {
-            textSize = 38f
-            color = if (isRead) defaultReadTextColor else defaultTextColor
-        }
-
         val x = cardRect.left + paddingInnerPx
         val y = cardRect.top + headerHeightPx + 60f
         val maxWidth = cardRect.width() - (paddingInnerPx * 2)
@@ -358,6 +352,9 @@ class NoteCardView @JvmOverloads constructor(
                 currentHeaderColor = eval.evaluate(f, sHdr, tHdr) as Int
                 currentElevation = sElev + (tElev - sElev) * f
                 currentAlpha = (sAlpha + (tAlpha - sAlpha) * f).toInt()
+
+                titleTextPaint.color = currentTextColor
+                contentTextPaint.color = currentTextColor
 
                 if (currentElevation > 0.5f) {
                     bgPaint.setShadowLayer(currentElevation, 0f, currentElevation / 2, shadowColor)
