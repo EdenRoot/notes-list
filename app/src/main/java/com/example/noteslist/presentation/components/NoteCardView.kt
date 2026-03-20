@@ -347,7 +347,7 @@ class NoteCardView @JvmOverloads constructor(
 
     private fun drawFooter(canvas: Canvas) {
         canvas.drawText(date, cardRect.left + paddingInnerPx, cardRect.bottom - 45f, dateTextPaint)
-        if (currentAlpha > 0) {
+        if (isRead) {
             checkIcon?.let {
                 it.alpha = currentAlpha
                 val r = cardRect.right.toInt() - 40
