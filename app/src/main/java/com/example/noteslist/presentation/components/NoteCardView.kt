@@ -39,6 +39,7 @@ class NoteCardView @JvmOverloads constructor(
         private const val CARD_MARGIN = 12f
         private const val FADE_WIDTH = 40f
         private const val STAR_SIZE = 16f
+        private const val LINE_SPACING_EXTRA = 5f
     }
 
     interface OnNoteChangeListener {
@@ -51,7 +52,9 @@ class NoteCardView @JvmOverloads constructor(
         }
     var content: String = ""
         private set(value) {
-            field = value; invalidate()
+            field = value
+            updateText()
+            invalidate()
         }
     var date: String = ""
         private set(value) {
@@ -73,11 +76,17 @@ class NoteCardView @JvmOverloads constructor(
         }
     private val density = resources.displayMetrics.density
 
-    private val headerHeightPx = dp(Companion.HEADER_HEIGHT)
-    private val paddingInnerPx = dp(Companion.PADDING_INNER)
-    private val cardMarginPx = dp(Companion.CARD_MARGIN)
-    private val fadeWidthPx = dp(Companion.FADE_WIDTH)
-    private val starSizePx = dp(Companion.STAR_SIZE)
+    private val headerHeightPx = dp(HEADER_HEIGHT)
+    private val paddingInnerPx = dp(PADDING_INNER)
+    private val cardMarginPx = dp(CARD_MARGIN)
+    private val fadeWidthPx = dp(FADE_WIDTH)
+    private val starSizePx = dp(STAR_SIZE)
+
+    private var contentLayout: StaticLayout? = null
+    private var line1: String = ""
+    private var line2: String = ""
+    private var fadeShader: LinearGradient? = null
+    private val lineSpacingExtra = dp(LINE_SPACING_EXTRA)
 
     private var defaultBgColor = 0
     private var defaultReadBgColor = 0
@@ -122,6 +131,7 @@ class NoteCardView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         updateGeometry(w.toFloat(), h.toFloat())
+        updateText()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -226,8 +236,16 @@ class NoteCardView @JvmOverloads constructor(
         dateTextPaint.color = Color.LTGRAY
         dateTextPaint.textSize = 30f
 
+        bgPaint.color = currentBgColor
+        headerPaint.color = currentHeaderColor
+        titleTextPaint.color = currentTextColor
+        contentTextPaint.color = currentTextColor
+        dateTextPaint.color = defaultReadTextColor
+
         if (currentElevation > 0.5f) {
             bgPaint.setShadowLayer(currentElevation, 0f, currentElevation / 2, shadowColor)
+        } else {
+            bgPaint.clearShadowLayer()
         }
     }
 
@@ -240,16 +258,49 @@ class NoteCardView @JvmOverloads constructor(
         headerPath.addRoundRect(
             RectF(cardRect.left, cardRect.top, cardRect.right, cardRect.top + headerHeightPx),
             floatArrayOf(
-                initialCornerRadius,
-                initialCornerRadius,
-                initialCornerRadius,
-                initialCornerRadius,
-                0f,
-                0f,
-                0f,
-                0f
+                initialCornerRadius, initialCornerRadius, initialCornerRadius, initialCornerRadius,
+                0f, 0f, 0f, 0f
             ),
             Path.Direction.CW
+        )
+    }
+
+    private fun updateText() {
+        val maxWidth = cardRect.width() - paddingInnerPx * 2
+        if (maxWidth <= 0 || content.isEmpty()) return
+
+        contentLayout = StaticLayout.Builder.obtain(
+            content, 0, content.length, contentTextPaint, maxWidth.toInt()
+        ).build()
+
+        contentLayout?.let { layout ->
+            if (layout.lineCount > 0) {
+                line1 = content.substring(0, layout.getLineEnd(0)).trim()
+
+                if (layout.lineCount > 1) {
+                    line2 = TextUtils.ellipsize(
+                        content.substring(layout.getLineStart(1)).trim(),
+                        contentTextPaint, maxWidth, TextUtils.TruncateAt.END
+                    ).toString().replace("…", "..")
+
+                    updateFadeShader()
+                } else {
+                    line2 = ""
+                    fadeShader = null
+                }
+            }
+        }
+    }
+
+    private fun updateFadeShader() {
+        val maxWidth = cardRect.width() - paddingInnerPx * 2
+        if (maxWidth <= 0 || line2.isEmpty()) return
+
+        fadeShader = LinearGradient(
+            x + maxWidth - fadeWidthPx, 0f,
+            x + maxWidth, 0f,
+            intArrayOf(contentTextPaint.color, Color.TRANSPARENT),
+            null, Shader.TileMode.CLAMP
         )
     }
 
@@ -282,36 +333,15 @@ class NoteCardView @JvmOverloads constructor(
     private fun drawContent(canvas: Canvas) {
         val x = cardRect.left + paddingInnerPx
         val y = cardRect.top + headerHeightPx + 60f
-        val maxWidth = cardRect.width() - (paddingInnerPx * 2)
 
-        val layout = StaticLayout.Builder.obtain(
-            content, 0, content.length, contentTextPaint, maxWidth.toInt()
-        ).build()
+        if (line1.isNotEmpty()) {
+            canvas.drawText(line1, x, y, contentTextPaint)
+        }
 
-        if (layout.lineCount > 0) {
-            canvas.drawText(
-                content.substring(0, layout.getLineEnd(0)).trim(), x, y, contentTextPaint
-            )
-
-            if (layout.lineCount > 1) {
-                val s2 = TextUtils.ellipsize(
-                    content.substring(layout.getLineStart(1)).trim(),
-                    contentTextPaint, maxWidth, TextUtils.TruncateAt.END
-                ).toString().replace("…", "..")
-
-                contentTextPaint.shader = LinearGradient(
-                    x + maxWidth - fadeWidthPx,
-                    0f,
-                    x + maxWidth,
-                    0f,
-                    intArrayOf(contentTextPaint.color, Color.TRANSPARENT),
-                    null,
-                    Shader.TileMode.CLAMP
-                )
-
-                canvas.drawText(s2, x, y + contentTextPaint.textSize + 15f, contentTextPaint)
-                contentTextPaint.shader = null
-            }
+        if (line2.isNotEmpty()) {
+            contentTextPaint.shader = fadeShader
+            canvas.drawText(line2, x, y + contentTextPaint.textSize + lineSpacingExtra, contentTextPaint)
+            contentTextPaint.shader = null
         }
     }
 
@@ -355,6 +385,8 @@ class NoteCardView @JvmOverloads constructor(
 
                 titleTextPaint.color = currentTextColor
                 contentTextPaint.color = currentTextColor
+
+                updateFadeShader()
 
                 if (currentElevation > 0.5f) {
                     bgPaint.setShadowLayer(currentElevation, 0f, currentElevation / 2, shadowColor)
