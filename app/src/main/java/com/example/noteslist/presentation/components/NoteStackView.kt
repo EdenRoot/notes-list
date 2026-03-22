@@ -159,11 +159,6 @@ class NoteStackView @JvmOverloads constructor(
 
             if (expanded) {
                 currentTop = targetTop + childHeight + dp(4)
-                child.isClickable = true
-                child.isEnabled = true
-            } else {
-                child.isClickable = false
-                child.isEnabled = false
             }
         }
 
