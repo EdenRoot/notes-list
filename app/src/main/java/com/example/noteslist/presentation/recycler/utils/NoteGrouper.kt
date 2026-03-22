@@ -6,9 +6,9 @@ import com.example.noteslist.presentation.recycler.ListItem
 object NoteGrouper {
 
     fun groupNotes(notes: List<Note>): List<ListItem> {
-        val sorted = notes.sortedByDescending { it.getDate() }
+        val sorted = notes.sortedByDescending { it.localDate }
 
-        val groupedByDate = sorted.groupBy { it.getDate() }
+        val groupedByDate = sorted.groupBy { it.localDate }
 
         val result = mutableListOf<ListItem>()
 
