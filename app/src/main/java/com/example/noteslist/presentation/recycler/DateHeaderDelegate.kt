@@ -6,7 +6,6 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.example.noteslist.R
-import java.time.format.DateTimeFormatter
 
 class DateHeaderDelegate : AdapterDelegate<ListItem, DateHeaderDelegate.DateHeaderViewHolder>() {
 
@@ -30,8 +29,7 @@ class DateHeaderDelegate : AdapterDelegate<ListItem, DateHeaderDelegate.DateHead
         private val tvDate: TextView = itemView.findViewById(R.id.tvDate)
 
         fun bind(header: ListItem.DateHeader) {
-            val formatted = header.date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
-            tvDate.text = formatted
+            tvDate.text = header.date
         }
     }
 }
