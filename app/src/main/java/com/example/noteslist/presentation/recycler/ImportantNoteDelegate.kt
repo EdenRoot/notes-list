@@ -18,7 +18,7 @@ class ImportantNoteDelegate(
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
         }
-        return ImportantNoteViewHolder(noteView)
+        return ImportantNoteViewHolder(noteView, onNoteReadChanged)
     }
 
     override fun onBindViewHolder(
@@ -26,21 +26,30 @@ class ImportantNoteDelegate(
         item: ListItem,
         payloads: List<Any>
     ) {
-        holder.bind((item as ListItem.ImportantNoteItem).note, onNoteReadChanged)
+        holder.bind((item as ListItem.ImportantNoteItem).note)
     }
 
-    class ImportantNoteViewHolder(val itemView: NoteCardView) : RecyclerView.ViewHolder(itemView) {
-        fun bind(note: Note, onNoteReadChanged: (Note) -> Unit) {
-            itemView.note = note
+    class ImportantNoteViewHolder(
+        val itemView: NoteCardView,
+        onNoteReadChanged: (Note) -> Unit
+    ) : RecyclerView.ViewHolder(itemView) {
+
+        init {
             itemView.callback = object : NoteCardView.OnNoteChangeListener {
                 override fun onReadChanged(view: NoteCardView, isRead: Boolean) {
                     view.note?.let { originalNote ->
                         val updatedNote = originalNote.copy(isRead = isRead)
-                        view.note = updatedNote
-                        onNoteReadChanged(updatedNote)
+                        view.post {
+                            view.note = updatedNote
+                            onNoteReadChanged(updatedNote)
+                        }
                     }
                 }
             }
+        }
+
+        fun bind(note: Note) {
+            itemView.note = note
         }
     }
 }

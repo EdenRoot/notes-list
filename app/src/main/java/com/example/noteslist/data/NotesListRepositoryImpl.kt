@@ -86,7 +86,7 @@ class NotesListRepositoryImpl : NotesListRepository {
             title = "Тренировка сегодня",
             textNote = "Анжумания, прес качат, бегит",
             isRead = false,
-            isImportant = false,
+            isImportant = true,
             timeStamp = "2026-03-14 18:30:00"
         ),
     )
