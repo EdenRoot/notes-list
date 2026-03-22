@@ -23,6 +23,7 @@ class NoteStackView @JvmOverloads constructor(
     private var stackMaxVisible = 3
 
     private val widthStep = dp(24)
+    private val itemSpacing = dp(8)
 
     private var expanded = false
 
@@ -93,21 +94,21 @@ class NoteStackView @JvmOverloads constructor(
         var totalHeight = paddingTop + paddingBottom
 
         if (expanded) {
+            var cardsHeight = 0
             realChildren.forEach {
                 measureChild(
                     it,
                     childWidthSpec,
                     MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
                 )
-                totalHeight += it.measuredHeight + dp(8)
+                cardsHeight += it.measuredHeight + itemSpacing
             }
             measureChild(
                 collapseButton,
                 childWidthSpec,
                 MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
             )
-            val cardsHeight = realChildren.sumOf { it.measuredHeight + dp(4) }
-            totalHeight = paddingTop + cardsHeight + collapseButton.measuredHeight + paddingBottom
+            totalHeight += cardsHeight + collapseButton.measuredHeight + paddingBottom
         } else {
             var maxChildHeight = 0
             realChildren.forEach {
