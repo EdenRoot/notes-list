@@ -13,6 +13,7 @@ import com.example.noteslist.domain.model.Note
 import com.example.noteslist.presentation.recycler.utils.timestampToMillis
 import kotlin.math.max
 import kotlin.math.min
+import androidx.core.content.withStyledAttributes
 
 class NoteStackView @JvmOverloads constructor(
     context: Context,
@@ -25,6 +26,7 @@ class NoteStackView @JvmOverloads constructor(
     private var stackMaxVisible = 3
 
     private val widthStep = dp(24)
+    private val itemSpacing = dp(8)
 
     private var expanded = false
 
@@ -46,11 +48,11 @@ class NoteStackView @JvmOverloads constructor(
         stackSpacing = dp(40)
 
         attrs?.let {
-            val a = context.obtainStyledAttributes(it, R.styleable.NoteStackView)
-            stackSpacing =
-                a.getDimensionPixelSize(R.styleable.NoteStackView_stackSpacing, stackSpacing)
-            stackMaxVisible = a.getInt(R.styleable.NoteStackView_stackMaxVisible, stackMaxVisible)
-            a.recycle()
+            context.withStyledAttributes(it, R.styleable.NoteStackView) {
+                stackSpacing =
+                    getDimensionPixelSize(R.styleable.NoteStackView_stackSpacing, stackSpacing)
+                stackMaxVisible = getInt(R.styleable.NoteStackView_stackMaxVisible, stackMaxVisible)
+            }
         }
 
         addView(collapseButton)
@@ -83,12 +85,12 @@ class NoteStackView @JvmOverloads constructor(
 
         notes.forEach { note ->
             val noteView = NoteCardView(context).apply {
-                this.note = note
+                setNote(note)
                 callback = object : NoteCardView.OnNoteChangeListener {
                     override fun onReadChanged(view: NoteCardView, isRead: Boolean) {
-                        view.note?.let { originalNote ->
-                            val updatedNote = originalNote.copy(isRead = isRead)
-                            view.note = updatedNote
+                        val updatedNote = note.copy(isRead = isRead)
+                        view.post {
+                            view.setNote(updatedNote)
                             onNoteReadChanged(updatedNote)
                         }
                     }
@@ -124,21 +126,21 @@ class NoteStackView @JvmOverloads constructor(
         var totalHeight = paddingTop + paddingBottom
 
         if (expanded) {
+            var cardsHeight = 0
             realChildren.forEach {
                 measureChild(
                     it,
                     childWidthSpec,
                     MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
                 )
-                totalHeight += it.measuredHeight + dp(8)
+                cardsHeight += it.measuredHeight + itemSpacing
             }
             measureChild(
                 collapseButton,
                 childWidthSpec,
                 MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
             )
-            val cardsHeight = realChildren.sumOf { it.measuredHeight + dp(4) }
-            totalHeight = paddingTop + cardsHeight + collapseButton.measuredHeight + paddingBottom
+            totalHeight += cardsHeight + collapseButton.measuredHeight + paddingBottom
         } else {
             var maxChildHeight = 0
             realChildren.forEach {
@@ -189,11 +191,6 @@ class NoteStackView @JvmOverloads constructor(
 
             if (expanded) {
                 currentTop = targetTop + childHeight + dp(4)
-                child.isClickable = true
-                child.isEnabled = true
-            } else {
-                child.isClickable = false
-                child.isEnabled = false
             }
         }
 

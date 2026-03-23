@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
@@ -22,7 +21,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.toColorInt
 import com.example.noteslist.R
 import com.example.noteslist.domain.model.Note
 
@@ -36,82 +34,90 @@ class NoteCardView @JvmOverloads constructor(
         private const val KEY_SUPER_STATE = "superState"
         private const val KEY_IS_READ = "isRead"
         private const val ANIM_DURATION = 300L
-        private const val HEADER_HEIGHT = 120f
-        private const val PADDING_INNER = 45f
-        private const val CARD_MARGIN = 35f
-        private const val FADE_WIDTH = 120f
-        private const val STAR_SIZE = 46
+        private const val HEADER_HEIGHT = 46f
+        private const val PADDING_INNER = 18f
+        private const val CARD_MARGIN = 12f
+        private const val FADE_WIDTH = 40f
+        private const val STAR_SIZE = 16f
+        private const val LINE_SPACING_EXTRA = 5f
     }
-
-    var note: Note? = null
-        set(value) {
-            field = value
-            value?.let {
-                title = it.title
-                content = it.textNote
-                date = it.timeStamp
-                isImportant = it.isImportant
-                isRead = it.isRead
-            }
-        }
-
-    private val defaultBgColor = Color.WHITE
-    private val defaultReadBgColor = "#F2F2F7".toColorInt()
-    private val defaultTextColor = Color.BLACK
-    private val defaultReadTextColor = Color.GRAY
-    private val headerColor = "#7EBFFF".toColorInt()
-    private val shadowColor = 0x40000000
-    private var initialCornerRadius = 24f
-    private var initialElevation = 6f
-
-    var title: String = ""
-        set(value) {
-            field = value; invalidate()
-        }
-    var content: String = ""
-        set(value) {
-            field = value; invalidate()
-        }
-    var date: String = ""
-        set(value) {
-            field = value; invalidate()
-        }
-    var isImportant: Boolean = false
-        set(value) {
-            field = value; invalidate()
-        }
-
-    private var _isRead = false
-    var isRead: Boolean
-        get() = _isRead
-        set(value) {
-            if (_isRead != value) {
-                _isRead = value
-                startTransition(value)
-            }
-        }
-
-    private var currentBgColor = defaultBgColor
-    private var currentTextColor = defaultTextColor
-    private var currentHeaderColor = headerColor
-    private var currentAlpha = 0
-    private var currentElevation = 15f
-
-    private val cardRect = RectF()
-    private val headerPath = Path()
-    private val starIcon: Drawable? = ContextCompat.getDrawable(context, R.drawable.ic_star)
-    private val checkIcon: Drawable? = ContextCompat.getDrawable(context, R.drawable.ic_done)
-    private var animator: ValueAnimator? = null
-
-    private val bgPaint = Paint().apply { isAntiAlias = true }
-    private val headerPaint = Paint().apply { isAntiAlias = true }
-    private val titleTextPaint = TextPaint().apply { isAntiAlias = true }
-    private val contentTextPaint = TextPaint().apply { isAntiAlias = true }
-    private val dateTextPaint = TextPaint().apply { isAntiAlias = true }
 
     interface OnNoteChangeListener {
         fun onReadChanged(view: NoteCardView, isRead: Boolean)
     }
+
+    var title: String = ""
+        private set(value) {
+            field = value; invalidate()
+        }
+    var content: String = ""
+        private set(value) {
+            field = value
+            updateText()
+            invalidate()
+        }
+    var date: String = ""
+        private set(value) {
+            field = value; invalidate()
+        }
+
+    var isImportant: Boolean = false
+        private set(value) {
+            field = value; invalidate()
+        }
+
+    var isRead: Boolean = false
+        private set(value) {
+            if (field != value) {
+                field = value
+                startTransition(value)
+            }
+        }
+    private val density = resources.displayMetrics.density
+
+    private val headerHeightPx = dp(HEADER_HEIGHT)
+    private val paddingInnerPx = dp(PADDING_INNER)
+    private val cardMarginPx = dp(CARD_MARGIN)
+    private val fadeWidthPx = dp(FADE_WIDTH)
+    private val starSizePx = dp(STAR_SIZE)
+
+    private var contentLayout: StaticLayout? = null
+    private var line1: String = ""
+    private var line2: String = ""
+    private var fadeShader: LinearGradient? = null
+    private val lineSpacingExtra = dp(LINE_SPACING_EXTRA)
+
+    private var defaultBgColor = 0
+    private var defaultReadBgColor = 0
+    private var defaultTextColor = 0
+    private var defaultReadTextColor = 0
+    private var defaultHeaderColor = 0
+    private var shadowColor = 0
+    private var initialCornerRadius = 0f
+
+    private var initialElevation = 0f
+
+    private var currentBgColor = 0
+    private var currentTextColor = 0
+    private var currentHeaderColor = 0
+    private var currentAlpha = 0
+    private var currentElevation = 0f
+
+    private val cardRect = RectF()
+    private val headerPath = Path()
+    private val starIcon: Drawable? by lazy { ContextCompat.getDrawable(context, R.drawable.ic_star) }
+    private val checkIcon: Drawable? by lazy { ContextCompat.getDrawable(context, R.drawable.ic_done) }
+    private var animator: ValueAnimator? = null
+
+    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val titleTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = dp(17.5f)
+    }
+    private val contentTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG). apply {
+        textSize = dp(14.5f)
+    }
+    private val dateTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
 
     var callback: OnNoteChangeListener? = null
 
@@ -121,103 +127,18 @@ class NoteCardView @JvmOverloads constructor(
         setLayerType(LAYER_TYPE_SOFTWARE, null)
     }
 
-    private fun initAttrs(attrs: AttributeSet?, defStyle: Int) {
-        context.obtainStyledAttributes(attrs, R.styleable.NoteCardView, defStyle, 0).apply {
-            try {
-                title = getString(R.styleable.NoteCardView_noteTitle) ?: ""
-                content = getString(R.styleable.NoteCardView_noteContent) ?: ""
-                date = getString(R.styleable.NoteCardView_noteDate) ?: ""
-                isImportant = getBoolean(R.styleable.NoteCardView_isImportant, false)
-                _isRead = getBoolean(R.styleable.NoteCardView_isRead, false)
-                initialCornerRadius = getDimension(R.styleable.NoteCardView_noteCornerRadius, 24f)
-                initialElevation = getDimension(R.styleable.NoteCardView_noteElevation, 6f)
-
-                currentBgColor = if (_isRead) defaultReadBgColor else defaultBgColor
-                currentTextColor = if (_isRead) defaultReadTextColor else defaultTextColor
-                currentHeaderColor = if (_isRead) currentBgColor else headerColor
-                currentAlpha = if (_isRead) 255 else 0
-                currentElevation = if (_isRead) 0.1f else initialElevation
-            } finally {
-                recycle()
-            }
-        }
-    }
-
-    private fun initPaints() {
-        bgPaint.style = Paint.Style.FILL
-        headerPaint.style = Paint.Style.FILL
-        titleTextPaint.isFakeBoldText = true
-        dateTextPaint.color = Color.LTGRAY
-        dateTextPaint.textSize = 30f
-
-        if (currentElevation > 0.5f) {
-            bgPaint.setShadowLayer(currentElevation, 0f, currentElevation / 2, shadowColor)
-        }
-    }
-
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val width = resolveSize(suggestedMinimumWidth, widthMeasureSpec)
-        val usableWidth = width - paddingLeft - paddingRight - (CARD_MARGIN * 2).toInt()
-        val safeWidth = if (usableWidth > 0) usableWidth else 1
+        val width = MeasureSpec.getSize(widthMeasureSpec)
 
-        val titlePaint = TextPaint().apply { textSize = 46f }
-        val contentPaint = TextPaint().apply { textSize = 38f }
-        val datePaint = TextPaint().apply { textSize = 30f }
+        val height = resolveSize(dp(195f).toInt(), heightMeasureSpec)
 
-        val titleBounds = Rect()
-        titlePaint.getTextBounds(title, 0, title.length, titleBounds)
-        val titleHeight = titleBounds.height()
-
-        val contentLayout = if (content.isNotEmpty()) {
-            StaticLayout.Builder.obtain(content, 0, content.length, contentPaint, safeWidth)
-                .setMaxLines(2)
-                .setEllipsize(TextUtils.TruncateAt.END)
-                .build()
-        } else {
-            null
-        }
-        val contentHeight = contentLayout?.height ?: 0
-
-        val dateBounds = Rect()
-        datePaint.getTextBounds(date, 0, date.length, dateBounds)
-        val dateHeight = dateBounds.height()
-
-        val headerHeight = HEADER_HEIGHT.toInt()
-        val innerPadding = PADDING_INNER.toInt()
-        val cardMargin = CARD_MARGIN.toInt()
-
-        val totalHeight = cardMargin + headerHeight + innerPadding + titleHeight + innerPadding +
-                contentHeight + innerPadding + dateHeight + cardMargin
-
-        val height = resolveSize(totalHeight, heightMeasureSpec)
         setMeasuredDimension(width, height)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         updateGeometry(w.toFloat(), h.toFloat())
-    }
-
-    private fun updateGeometry(w: Float, h: Float) {
-        cardRect.set(
-            CARD_MARGIN,
-            CARD_MARGIN, w - CARD_MARGIN, h - CARD_MARGIN
-        )
-        headerPath.reset()
-        headerPath.addRoundRect(
-            RectF(cardRect.left, cardRect.top, cardRect.right, cardRect.top + HEADER_HEIGHT),
-            floatArrayOf(
-                initialCornerRadius,
-                initialCornerRadius,
-                initialCornerRadius,
-                initialCornerRadius,
-                0f,
-                0f,
-                0f,
-                0f
-            ),
-            Path.Direction.CW
-        )
+        updateText()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -226,98 +147,6 @@ class NoteCardView @JvmOverloads constructor(
         drawTitle(canvas)
         drawContent(canvas)
         drawFooter(canvas)
-    }
-
-    private fun drawCardBase(canvas: Canvas) {
-        bgPaint.color = currentBgColor
-        canvas.drawRoundRect(cardRect, initialCornerRadius, initialCornerRadius, bgPaint)
-    }
-
-    private fun drawHeader(canvas: Canvas) {
-        headerPaint.color = currentHeaderColor
-        canvas.drawPath(headerPath, headerPaint)
-    }
-
-    private fun drawTitle(canvas: Canvas) {
-        titleTextPaint.apply { color = currentTextColor; textSize = 46f }
-        val startX = cardRect.left + PADDING_INNER
-        val titleY = cardRect.top + 75f
-        var offset = 0f
-
-        if (isImportant) {
-            starIcon?.let {
-                val top = (titleY - STAR_SIZE + 5).toInt()
-                it.setBounds(startX.toInt(), top, (startX + STAR_SIZE).toInt(), top + STAR_SIZE)
-                it.draw(canvas)
-                offset = STAR_SIZE + 15f
-            }
-        }
-        canvas.drawText(title, startX + offset, titleY, titleTextPaint)
-    }
-
-    private fun drawContent(canvas: Canvas) {
-
-        contentTextPaint.apply {
-            textSize = 38f
-            color = if (isRead) defaultReadTextColor else Color.parseColor("#444444")
-        }
-
-        val x = cardRect.left + PADDING_INNER
-        val y = cardRect.top + HEADER_HEIGHT + 60f
-        val maxWidth = cardRect.width() - (PADDING_INNER * 2)
-
-        if (maxWidth <= 0) return
-
-        val layout = StaticLayout.Builder.obtain(
-            content,
-            0,
-            content.length,
-            contentTextPaint,
-            maxWidth.toInt()
-        ).build()
-
-        if (layout.lineCount > 0) {
-            canvas.drawText(
-                content.substring(0, layout.getLineEnd(0)).trim(),
-                x,
-                y,
-                contentTextPaint
-            )
-
-            if (layout.lineCount > 1) {
-                val s2 = TextUtils.ellipsize(
-                    content.substring(layout.getLineStart(1)).trim(),
-                    contentTextPaint, maxWidth, TextUtils.TruncateAt.END
-                ).toString().replace("…", "..")
-
-                contentTextPaint.shader = LinearGradient(
-                    x + maxWidth - FADE_WIDTH,
-                    0f,
-                    x + maxWidth,
-                    0f,
-                    intArrayOf(contentTextPaint.color, Color.TRANSPARENT),
-                    null,
-                    Shader.TileMode.CLAMP
-                )
-
-                canvas.drawText(s2, x, y + contentTextPaint.textSize + 15f, contentTextPaint)
-                contentTextPaint.shader = null
-            }
-        }
-    }
-
-    private fun drawFooter(canvas: Canvas) {
-        canvas.drawText(date, cardRect.left + PADDING_INNER, cardRect.bottom - 45f, dateTextPaint)
-        if (currentAlpha > 0) {
-            checkIcon?.let {
-                it.alpha = currentAlpha
-                it.setTint(Color.parseColor("#4CD964"))
-                val r = cardRect.right.toInt() - 40
-                val b = cardRect.bottom.toInt() - 40
-                it.setBounds(r - 45, b - 45, r, b)
-                it.draw(canvas)
-            }
-        }
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -334,6 +163,208 @@ class NoteCardView @JvmOverloads constructor(
         return true
     }
 
+    override fun onSaveInstanceState(): Parcelable {
+        return Bundle().apply {
+            putParcelable(KEY_SUPER_STATE, super.onSaveInstanceState())
+            putBoolean(KEY_IS_READ, isRead)
+        }
+    }
+
+    override fun onRestoreInstanceState(state: Parcelable) {
+        if (state is Bundle) {
+            isRead = state.getBoolean(KEY_IS_READ)
+            super.onRestoreInstanceState(state.getParcelable(KEY_SUPER_STATE))
+            currentBgColor = if (isRead) defaultReadBgColor else defaultBgColor
+            currentAlpha = if (isRead) 255 else 0
+            invalidate()
+        } else super.onRestoreInstanceState(state)
+    }
+
+    fun setNote(note: Note?) {
+        note?.let {
+            title = it.title
+            content = it.textNote
+            date = it.timeStamp
+            isImportant = it.isImportant
+            isRead = it.isRead
+        }
+    }
+
+    private fun initAttrs(attrs: AttributeSet?, defStyle: Int) {
+        context.obtainStyledAttributes(attrs, R.styleable.NoteCardView, defStyle, 0).apply {
+            try {
+                defaultBgColor = getColor(
+                    R.styleable.NoteCardView_noteBackgroundColor,
+                    ContextCompat.getColor(context, R.color.md_theme_surface)
+                )
+                defaultReadBgColor =
+                    ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLow)
+                defaultTextColor = getColor(
+                    R.styleable.NoteCardView_noteTextColor,
+                    ContextCompat.getColor(context, R.color.md_theme_onSurface)
+                )
+                defaultReadTextColor =
+                    ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant)
+                defaultHeaderColor = getColor(
+                    R.styleable.NoteCardView_noteHeaderColor,
+                    ContextCompat.getColor(context, R.color.md_theme_primary)
+                )
+                shadowColor = ContextCompat.getColor(context, R.color.md_theme_scrim)
+
+                title = getString(R.styleable.NoteCardView_noteTitle) ?: ""
+                content = getString(R.styleable.NoteCardView_noteContent) ?: ""
+                date = getString(R.styleable.NoteCardView_noteDate) ?: ""
+                isImportant = getBoolean(R.styleable.NoteCardView_isImportant, false)
+                isRead = getBoolean(R.styleable.NoteCardView_isRead, false)
+                initialCornerRadius = getDimension(
+                    R.styleable.NoteCardView_noteCornerRadius,
+                    resources.getDimension(R.dimen.note_corner_radius_default)
+                )
+                initialElevation = getDimension(
+                    R.styleable.NoteCardView_noteElevation,
+                    resources.getDimension(R.dimen.note_elevation_default)
+                )
+
+                currentBgColor = if (isRead) defaultReadBgColor else defaultBgColor
+                currentTextColor = if (isRead) defaultReadTextColor else defaultTextColor
+                currentHeaderColor = if (isRead) currentBgColor else defaultHeaderColor
+                currentAlpha = if (isRead) 255 else 0
+                currentElevation = if (isRead) 0.1f else initialElevation
+            } finally {
+                recycle()
+            }
+        }
+    }
+
+    private fun initPaints() {
+        bgPaint.style = Paint.Style.FILL
+        headerPaint.style = Paint.Style.FILL
+        titleTextPaint.isFakeBoldText = true
+        dateTextPaint.color = Color.LTGRAY
+        dateTextPaint.textSize = 30f
+
+        bgPaint.color = currentBgColor
+        headerPaint.color = currentHeaderColor
+        titleTextPaint.color = currentTextColor
+        contentTextPaint.color = currentTextColor
+        dateTextPaint.color = defaultReadTextColor
+
+        if (currentElevation > 0.5f) {
+            bgPaint.setShadowLayer(currentElevation, 0f, currentElevation / 2, shadowColor)
+        } else {
+            bgPaint.clearShadowLayer()
+        }
+    }
+
+    private fun updateGeometry(w: Float, h: Float) {
+        cardRect.set(
+            cardMarginPx,
+            cardMarginPx, w - cardMarginPx, h - cardMarginPx
+        )
+        headerPath.reset()
+        headerPath.addRoundRect(
+            RectF(cardRect.left, cardRect.top, cardRect.right, cardRect.top + headerHeightPx),
+            floatArrayOf(
+                initialCornerRadius, initialCornerRadius, initialCornerRadius, initialCornerRadius,
+                0f, 0f, 0f, 0f
+            ),
+            Path.Direction.CW
+        )
+    }
+
+    private fun updateText() {
+        val maxWidth = cardRect.width() - paddingInnerPx * 2
+        if (maxWidth <= 0 || content.isEmpty()) return
+
+        contentLayout = StaticLayout.Builder.obtain(
+            content, 0, content.length, contentTextPaint, maxWidth.toInt()
+        ).build()
+
+        contentLayout?.let { layout ->
+            if (layout.lineCount > 0) {
+                line1 = content.substring(0, layout.getLineEnd(0)).trim()
+
+                if (layout.lineCount > 1) {
+                    line2 = TextUtils.ellipsize(
+                        content.substring(layout.getLineStart(1)).trim(),
+                        contentTextPaint, maxWidth, TextUtils.TruncateAt.END
+                    ).toString().replace("…", "..")
+
+                    updateFadeShader()
+                } else {
+                    line2 = ""
+                    fadeShader = null
+                }
+            }
+        }
+    }
+
+    private fun updateFadeShader() {
+        val maxWidth = cardRect.width() - paddingInnerPx * 2
+        if (maxWidth <= 0 || line2.isEmpty()) return
+
+        fadeShader = LinearGradient(
+            x + maxWidth - fadeWidthPx, 0f,
+            x + maxWidth, 0f,
+            intArrayOf(contentTextPaint.color, Color.TRANSPARENT),
+            null, Shader.TileMode.CLAMP
+        )
+    }
+
+    private fun drawCardBase(canvas: Canvas) {
+        bgPaint.color = if (isRead) defaultReadBgColor else currentBgColor
+        canvas.drawRoundRect(cardRect, initialCornerRadius, initialCornerRadius, bgPaint)
+    }
+
+    private fun drawHeader(canvas: Canvas) {
+        headerPaint.color = if (isRead) defaultReadBgColor else currentHeaderColor
+        canvas.drawPath(headerPath, headerPaint)
+    }
+
+    private fun drawTitle(canvas: Canvas) {
+        val startX = cardRect.left + paddingInnerPx
+        val titleY = cardRect.top + 75f
+        var offset = 0f
+
+        if (isImportant) {
+            starIcon?.let {
+                val top = (titleY - starSizePx + 5).toInt()
+                it.setBounds(startX.toInt(), top, (startX + starSizePx).toInt(), (top + starSizePx).toInt())
+                it.draw(canvas)
+                offset = starSizePx + 15f
+            }
+        }
+        canvas.drawText(title, startX + offset, titleY, titleTextPaint)
+    }
+
+    private fun drawContent(canvas: Canvas) {
+        val x = cardRect.left + paddingInnerPx
+        val y = cardRect.top + headerHeightPx + 60f
+
+        if (line1.isNotEmpty()) {
+            canvas.drawText(line1, x, y, contentTextPaint)
+        }
+
+        if (line2.isNotEmpty()) {
+            contentTextPaint.shader = fadeShader
+            canvas.drawText(line2, x, y + contentTextPaint.textSize + lineSpacingExtra, contentTextPaint)
+            contentTextPaint.shader = null
+        }
+    }
+
+    private fun drawFooter(canvas: Canvas) {
+        canvas.drawText(date, cardRect.left + paddingInnerPx, cardRect.bottom - 45f, dateTextPaint)
+        if (isRead) {
+            checkIcon?.let {
+                it.alpha = currentAlpha
+                val r = cardRect.right.toInt() - 40
+                val b = cardRect.bottom.toInt() - 40
+                it.setBounds(r - 45, b - 45, r, b)
+                it.draw(canvas)
+            }
+        }
+    }
+
     private fun startTransition(read: Boolean) {
         animator?.cancel()
         val sBg = currentBgColor
@@ -341,7 +372,7 @@ class NoteCardView @JvmOverloads constructor(
         val sTxt = currentTextColor
         val tTxt = if (read) defaultReadTextColor else defaultTextColor
         val sHdr = currentHeaderColor
-        val tHdr = if (read) tBg else headerColor
+        val tHdr = if (read) tBg else defaultHeaderColor
         val sElev = currentElevation
         val tElev = if (read) 0.1f else initialElevation
         val sAlpha = currentAlpha
@@ -359,6 +390,11 @@ class NoteCardView @JvmOverloads constructor(
                 currentElevation = sElev + (tElev - sElev) * f
                 currentAlpha = (sAlpha + (tAlpha - sAlpha) * f).toInt()
 
+                titleTextPaint.color = currentTextColor
+                contentTextPaint.color = currentTextColor
+
+                updateFadeShader()
+
                 if (currentElevation > 0.5f) {
                     bgPaint.setShadowLayer(currentElevation, 0f, currentElevation / 2, shadowColor)
                 } else bgPaint.clearShadowLayer()
@@ -369,20 +405,5 @@ class NoteCardView @JvmOverloads constructor(
         }
     }
 
-    override fun onSaveInstanceState(): Parcelable {
-        return Bundle().apply {
-            putParcelable(KEY_SUPER_STATE, super.onSaveInstanceState())
-            putBoolean(KEY_IS_READ, isRead)
-        }
-    }
-
-    override fun onRestoreInstanceState(state: Parcelable) {
-        if (state is Bundle) {
-            _isRead = state.getBoolean(KEY_IS_READ)
-            super.onRestoreInstanceState(state.getParcelable(KEY_SUPER_STATE))
-            currentBgColor = if (_isRead) defaultReadBgColor else defaultBgColor
-            currentAlpha = if (_isRead) 255 else 0
-            invalidate()
-        } else super.onRestoreInstanceState(state)
-    }
+    private fun dp(value: Float): Float = value * density
 }

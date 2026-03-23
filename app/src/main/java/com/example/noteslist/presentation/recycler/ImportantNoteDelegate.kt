@@ -33,14 +33,17 @@ class ImportantNoteDelegate(
         val itemView: NoteCardView,
         onNoteReadChanged: (Note) -> Unit
     ) : RecyclerView.ViewHolder(itemView) {
+        private var currentNote: Note? = null
 
         init {
             itemView.callback = object : NoteCardView.OnNoteChangeListener {
                 override fun onReadChanged(view: NoteCardView, isRead: Boolean) {
-                    view.note?.let { originalNote ->
+                    currentNote?.let { originalNote ->
                         val updatedNote = originalNote.copy(isRead = isRead)
+                        currentNote = updatedNote
+
                         view.post {
-                            view.note = updatedNote
+                            view.setNote(updatedNote)
                             onNoteReadChanged(updatedNote)
                         }
                     }
@@ -49,7 +52,8 @@ class ImportantNoteDelegate(
         }
 
         fun bind(note: Note) {
-            itemView.note = note
+            currentNote = note
+            itemView.setNote(note)
         }
     }
 }
