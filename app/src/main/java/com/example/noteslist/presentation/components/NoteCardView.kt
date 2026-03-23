@@ -87,13 +87,8 @@ class NoteCardView @JvmOverloads constructor(
         set(value) {
             if (_isRead != value) {
                 _isRead = value
-
-                if (isAttachedToWindow) {
-                    startTransition(value)
-                    callback?.onReadChanged(this, _isRead)
-                } else {
-                    applyInitialState()
-                }
+                callback?.onReadChanged(this, _isRead)
+                startTransition(value)
             }
         }
 
@@ -138,7 +133,11 @@ class NoteCardView @JvmOverloads constructor(
                 initialCornerRadius = getDimension(R.styleable.NoteCardView_noteCornerRadius, 24f)
                 initialElevation = getDimension(R.styleable.NoteCardView_noteElevation, 6f)
 
-                applyInitialState()
+                currentBgColor = if (_isRead) defaultReadBgColor else defaultBgColor
+                currentTextColor = if (_isRead) defaultReadTextColor else defaultTextColor
+                currentHeaderColor = if (_isRead) currentBgColor else headerColor
+                currentAlpha = if (_isRead) 255 else 0
+                currentElevation = if (_isRead) 0.1f else initialElevation
             } finally {
                 recycle()
             }
@@ -198,14 +197,6 @@ class NoteCardView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         updateGeometry(w.toFloat(), h.toFloat())
-    }
-
-    private fun applyInitialState() {
-        currentBgColor = if (_isRead) defaultReadBgColor else defaultBgColor
-        currentTextColor = if (_isRead) defaultReadTextColor else defaultTextColor
-        currentHeaderColor = if (_isRead) currentBgColor else headerColor
-        currentAlpha = if (_isRead) 255 else 0
-        currentElevation = if (_isRead) 0.1f else initialElevation
     }
 
     private fun updateGeometry(w: Float, h: Float) {
