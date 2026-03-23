@@ -87,7 +87,6 @@ class NoteCardView @JvmOverloads constructor(
         set(value) {
             if (_isRead != value) {
                 _isRead = value
-                callback?.onReadChanged(this, _isRead)
                 startTransition(value)
             }
         }
