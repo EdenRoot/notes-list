@@ -9,8 +9,11 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.graphics.toColorInt
 import com.example.noteslist.R
+import com.example.noteslist.domain.model.Note
+import com.example.noteslist.presentation.recycler.utils.timestampToMillis
 import kotlin.math.max
 import kotlin.math.min
+import androidx.core.content.withStyledAttributes
 
 class NoteStackView @JvmOverloads constructor(
     context: Context,
@@ -45,11 +48,11 @@ class NoteStackView @JvmOverloads constructor(
         stackSpacing = dp(40)
 
         attrs?.let {
-            val a = context.obtainStyledAttributes(it, R.styleable.NoteStackView)
-            stackSpacing =
-                a.getDimensionPixelSize(R.styleable.NoteStackView_stackSpacing, stackSpacing)
-            stackMaxVisible = a.getInt(R.styleable.NoteStackView_stackMaxVisible, stackMaxVisible)
-            a.recycle()
+            context.withStyledAttributes(it, R.styleable.NoteStackView) {
+                stackSpacing =
+                    getDimensionPixelSize(R.styleable.NoteStackView_stackSpacing, stackSpacing)
+                stackMaxVisible = getInt(R.styleable.NoteStackView_stackMaxVisible, stackMaxVisible)
+            }
         }
 
         addView(collapseButton)
@@ -67,6 +70,35 @@ class NoteStackView @JvmOverloads constructor(
         timestamps[view] = timestamp
         addView(view, childCount - 1)
         sortChildren()
+    }
+
+    fun setNotes(notes: List<Note>, onNoteReadChanged: (Note) -> Unit) {
+        val toRemove = mutableListOf<View>()
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (child != collapseButton) {
+                toRemove.add(child)
+            }
+        }
+        toRemove.forEach { removeView(it) }
+        timestamps.clear()
+
+        notes.forEach { note ->
+            val noteView = NoteCardView(context).apply {
+                setNote(note)
+                callback = object : NoteCardView.OnNoteChangeListener {
+                    override fun onReadChanged(view: NoteCardView, isRead: Boolean) {
+                        val updatedNote = note.copy(isRead = isRead)
+                        view.post {
+                            view.setNote(updatedNote)
+                            onNoteReadChanged(updatedNote)
+                        }
+                    }
+                }
+            }
+            val timeInMillis = note.timestampToMillis()
+            addNote(noteView, timeInMillis)
+        }
         requestLayout()
     }
 

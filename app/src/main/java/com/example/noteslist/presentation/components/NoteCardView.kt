@@ -70,7 +70,6 @@ class NoteCardView @JvmOverloads constructor(
         private set(value) {
             if (field != value) {
                 field = value
-                callback?.onReadChanged(this, field)
                 startTransition(value)
             }
         }
@@ -120,12 +119,20 @@ class NoteCardView @JvmOverloads constructor(
     }
     private val dateTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
 
-    private var callback: OnNoteChangeListener? = null
+    var callback: OnNoteChangeListener? = null
 
     init {
         initAttrs(attrs, defStyleAttr)
         initPaints()
         setLayerType(LAYER_TYPE_SOFTWARE, null)
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+
+        val height = resolveSize(dp(195f).toInt(), heightMeasureSpec)
+
+        setMeasuredDimension(width, height)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
