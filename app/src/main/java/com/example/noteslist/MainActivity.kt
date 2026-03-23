@@ -1,14 +1,18 @@
 package com.example.noteslist
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.noteslist.data.NotesListRepositoryImpl
 import com.example.noteslist.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
+
+    val repositoryItems = NotesListRepositoryImpl().getItems()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -21,20 +25,10 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        val noteCard1 = binding.noteCard
 
-        val text1 = binding.textView
-        val button1 = binding.button
-        var isButton1Click = false
-
-        button1.setOnClickListener {
-            isButton1Click = !isButton1Click
-            if (isButton1Click) {
-                button1.text = getString(R.string.main_button_question)
-                text1.text = getString(R.string.main_usage_viewbinding_Instead_findviewbyid)
-            } else {
-                button1.text = getString(R.string.main_button_click_me)
-                text1.text = getString(R.string.main_hello_world)
-            }
-        }
+        noteCard1.setNote(repositoryItems[0])
+        //noteCard1.title = "Изменённый title"
+        Log.d("MainActivity:", noteCard1.title)
     }
 }
