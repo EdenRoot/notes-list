@@ -7,7 +7,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.noteslist.data.NotesListRepositoryImpl
+import com.example.noteslist.data.source.sample.SampleData
 import com.example.noteslist.databinding.ActivityMainBinding
 import com.example.noteslist.domain.model.Note
 import com.example.noteslist.presentation.recycler.DateHeaderDelegate
@@ -17,13 +17,13 @@ import com.example.noteslist.presentation.recycler.NoteStackDelegate
 import com.example.noteslist.presentation.recycler.utils.NoteGrouper
 
 class MainActivity : AppCompatActivity() {
-    val repository = NotesListRepositoryImpl()
-    val repositoryItems = repository.getItems()
+    val repository = SampleData()
+    val repositoryItems = repository.getSampleItems()
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: DelegatingAdapter
-    private var notes: List<Note> = emptyList()
-
     private lateinit var binding: ActivityMainBinding
+
+    private var notes: List<Note> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
