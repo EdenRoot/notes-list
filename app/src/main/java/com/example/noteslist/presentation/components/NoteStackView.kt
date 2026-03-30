@@ -72,30 +72,23 @@ class NoteStackView @JvmOverloads constructor(
         sortChildren()
     }
 
-    fun setNotes(notes: List<Note>, onNoteReadChanged: (Note) -> Unit) {
-        val toRemove = mutableListOf<View>()
-        for (i in 0 until childCount) {
-            val child = getChildAt(i)
-            if (child != collapseButton) {
-                toRemove.add(child)
+    fun setNotes(notes: List<Note>) {
+        val realChildren = childrenNotes()
+
+        if (realChildren.size == notes.size) {
+            realChildren.forEachIndexed { i, view ->
+                (view as? NoteCardView)?.setNote(notes[i])
+                timestamps[view] = notes[i].timestampToMillis()
             }
+            sortChildren()
+            requestLayout()
+            return
         }
-        toRemove.forEach { removeView(it) }
+        realChildren.forEach { removeView(it) }
         timestamps.clear()
 
         notes.forEach { note ->
-            val noteView = NoteCardView(context).apply {
-                setNote(note)
-                callback = object : NoteCardView.OnNoteChangeListener {
-                    override fun onReadChanged(view: NoteCardView, isRead: Boolean) {
-                        val updatedNote = note.copy(isRead = isRead)
-                        view.post {
-                            view.setNote(updatedNote)
-                            onNoteReadChanged(updatedNote)
-                        }
-                    }
-                }
-            }
+            val noteView = NoteCardView(context).apply { setNote(note) }
             val timeInMillis = note.timestampToMillis()
             addNote(noteView, timeInMillis)
         }

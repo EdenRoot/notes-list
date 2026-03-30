@@ -36,17 +36,9 @@ class ImportantNoteDelegate(
         private var currentNote: Note? = null
 
         init {
-            itemView.callback = object : NoteCardView.OnNoteChangeListener {
-                override fun onReadChanged(view: NoteCardView, isRead: Boolean) {
-                    currentNote?.let { originalNote ->
-                        val updatedNote = originalNote.copy(isRead = isRead)
-                        currentNote = updatedNote
-
-                        view.post {
-                            view.setNote(updatedNote)
-                            onNoteReadChanged(updatedNote)
-                        }
-                    }
+            itemView.setOnClickListener {
+                currentNote?.let { note ->
+                    onNoteReadChanged(note.copy(isRead = !note.isRead))
                 }
             }
         }
