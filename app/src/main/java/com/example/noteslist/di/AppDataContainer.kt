@@ -17,6 +17,7 @@ import com.example.noteslist.domain.usecase.UpdateNoteUseCase
 class AppDataContainer(context: Context) : AppContainer {
     private val notesRoomDatabase =
         Room.databaseBuilder(context, NoteRoomDatabase::class.java, "notes_list")
+            .createFromAsset("database/sample_data.db")
             .build()
 
     override val notesRepository: NotesRepository by lazy {
