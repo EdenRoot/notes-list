@@ -31,7 +31,7 @@ class NoteStackDelegate(
     }
 
     class NoteStackViewHolder(val itemView: NoteStackView) : RecyclerView.ViewHolder(itemView) {
-        fun bind(notes: List<Note>, onNoteReadChanged: (Note) -> Unit) {
+        fun bind(notes: List<Note>, onNoteReadStatus: (Note) -> Unit) {
             itemView.setNotes(notes)
 
             for (i in 0 until itemView.childCount) {
@@ -39,7 +39,7 @@ class NoteStackDelegate(
                 val note = notes.getOrNull(i) ?: continue
 
                 child.setOnClickListener {
-                    onNoteReadChanged(note.copy(isRead = !note.isRead))
+                    onNoteReadStatus(note)
                 }
             }
         }

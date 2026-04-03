@@ -65,14 +65,14 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val onNoteReadChanged = { updatedNote: Note ->
-            viewModel.handleEvent(HomeUiEvent.OnChangeReadStatus(updatedNote))
+        val onNoteReadStatus = { note: Note ->
+            viewModel.handleEvent(HomeUiEvent.OnChangeReadStatus(note))
         }
 
         val delegates = listOf(
             DateHeaderDelegate(),
-            ImportantNoteDelegate(onNoteReadChanged),
-            NoteStackDelegate(onNoteReadChanged)
+            ImportantNoteDelegate(onNoteReadStatus),
+            NoteStackDelegate(onNoteReadStatus)
         )
 
         adapter = DelegatingAdapter(delegates)

@@ -31,14 +31,14 @@ class ImportantNoteDelegate(
 
     class ImportantNoteViewHolder(
         val itemView: NoteCardView,
-        onNoteReadChanged: (Note) -> Unit
+        onNoteReadStatus: (Note) -> Unit
     ) : RecyclerView.ViewHolder(itemView) {
         private var currentNote: Note? = null
 
         init {
             itemView.setOnClickListener {
                 currentNote?.let { note ->
-                    onNoteReadChanged(note.copy(isRead = !note.isRead))
+                    onNoteReadStatus(note)
                 }
             }
         }

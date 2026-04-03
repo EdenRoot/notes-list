@@ -36,7 +36,7 @@ class HomeViewModel(
 
     private fun changeReadStatus(note: Note) {
         viewModelScope.launch(Dispatchers.IO) {
-            updateNoteReadStatusUseCase.execute(note.id, note.isRead)
+            updateNoteReadStatusUseCase.execute(note.id, !note.isRead)
         }
     }
 
