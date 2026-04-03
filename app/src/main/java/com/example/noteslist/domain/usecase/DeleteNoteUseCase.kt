@@ -6,5 +6,5 @@ import com.example.noteslist.domain.repository.NotesRepository
 class DeleteNoteUseCase(
     private val notesRepository: NotesRepository
 ) {
-    suspend operator fun invoke(note: Note) = notesRepository.deleteNote(note)
+    suspend fun execute(note: Note) = notesRepository.deleteNote(note)
 }

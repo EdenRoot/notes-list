@@ -7,5 +7,5 @@ import kotlinx.coroutines.flow.Flow
 class GetNoteByIdUseCase(
     private val noteRepository: NotesRepository
 ) {
-    operator fun invoke(id: Int): Flow<Note> = noteRepository.getNoteById(id)
+    fun execute(id: Int): Flow<Note> = noteRepository.getNoteById(id)
 }

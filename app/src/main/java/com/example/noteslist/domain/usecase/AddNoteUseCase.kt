@@ -7,7 +7,7 @@ import java.time.LocalDateTime
 class AddNoteUseCase(
     private val notesRepository: NotesRepository
 ) {
-    suspend operator fun invoke(title: String, textNote: String, isImportant: Boolean = false) {
+    suspend fun execute(title: String, textNote: String, isImportant: Boolean = false) {
         val newNote = Note(
             id = 0,
             title = title,

@@ -17,7 +17,7 @@ class HomeViewModel(
     private val updateNoteReadStatusUseCase: UpdateNoteReadStatusUseCase
 ) : ViewModel() {
 
-    val homeUiState: StateFlow<HomeUiState> = getAllNotesUseCase().map { notesList ->
+    val homeUiState: StateFlow<HomeUiState> = getAllNotesUseCase.execute().map { notesList ->
         if (notesList.isNotEmpty()) {
             val grouped = notesList.groupBy { it.localDate.toLocalDate() }
             HomeUiState.Content(grouped)
@@ -36,7 +36,7 @@ class HomeViewModel(
 
     private fun changeReadStatus(note: Note) {
         viewModelScope.launch(Dispatchers.IO) {
-            updateNoteReadStatusUseCase(note.id, note.isRead)
+            updateNoteReadStatusUseCase.execute(note.id, note.isRead)
         }
     }
 
