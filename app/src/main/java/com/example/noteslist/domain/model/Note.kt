@@ -1,6 +1,6 @@
 package com.example.noteslist.domain.model
 
-import java.time.LocalDate
+import java.time.LocalDateTime
 
 data class Note(
     val id: Int,
@@ -8,6 +8,5 @@ data class Note(
     val textNote: String,
     val isRead: Boolean,
     val isImportant: Boolean,
-    val timeStamp: String,
-    val localDate: LocalDate = LocalDate.parse(timeStamp.substring(0, 10))
+    val localDate: LocalDateTime
 )

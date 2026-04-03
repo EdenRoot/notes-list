@@ -184,7 +184,7 @@ class NoteCardView @JvmOverloads constructor(
         note?.let {
             title = it.title
             content = it.textNote
-            date = it.timeStamp
+            date = it.localDate.toString()
             isImportant = it.isImportant
             isRead = it.isRead
         }

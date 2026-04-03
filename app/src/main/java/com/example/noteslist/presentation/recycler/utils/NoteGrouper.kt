@@ -2,15 +2,15 @@ package com.example.noteslist.presentation.recycler.utils
 
 import com.example.noteslist.domain.model.Note
 import com.example.noteslist.presentation.recycler.ListItem
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 object NoteGrouper {
     val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
-    fun groupNotes(notes: List<Note>): List<ListItem> {
-        val sorted = notes.sortedByDescending { it.localDate }
+    fun groupNotes(groupedNotes: Map<LocalDate, List<Note>>): List<ListItem> {
 
-        val groupedByDate = sorted.groupBy { it.localDate }
+        val groupedByDate = groupedNotes.toSortedMap(compareByDescending { it })
 
         val result = mutableListOf<ListItem>()
 

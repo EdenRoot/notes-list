@@ -3,6 +3,7 @@ package com.example.noteslist.presentation.recycler
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.noteslist.domain.model.Note
+import com.example.noteslist.presentation.components.NoteCardView
 import com.example.noteslist.presentation.components.NoteStackView
 
 class NoteStackDelegate(
@@ -30,8 +31,17 @@ class NoteStackDelegate(
     }
 
     class NoteStackViewHolder(val itemView: NoteStackView) : RecyclerView.ViewHolder(itemView) {
-        fun bind(notes: List<Note>, onNoteReadChanged: (Note) -> Unit) {
-            itemView.setNotes(notes, onNoteReadChanged)
+        fun bind(notes: List<Note>, onNoteReadStatus: (Note) -> Unit) {
+            itemView.setNotes(notes)
+
+            for (i in 0 until itemView.childCount) {
+                val child = itemView.getChildAt(i) as? NoteCardView ?: continue
+                val note = notes.getOrNull(i) ?: continue
+
+                child.setOnClickListener {
+                    onNoteReadStatus(note)
+                }
+            }
         }
     }
 }
