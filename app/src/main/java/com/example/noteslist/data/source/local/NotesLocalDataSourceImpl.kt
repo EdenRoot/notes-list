@@ -15,15 +15,15 @@ class NotesLocalDataSourceImpl(
     override fun getNoteById(id: Int): Flow<Note> =
         noteDao.getNoteById(id).map { it.toNote() }
 
-    override suspend fun insertNote(note: Note) =
+    override suspend fun insertNote(note: Note): Unit =
         noteDao.insertNote(note.toNoteEntity())
 
-    override suspend fun updateNote(note: Note) =
+    override suspend fun updateNote(note: Note): Unit =
         noteDao.updateNote(note.toNoteEntity())
 
-    override suspend fun deleteNote(note: Note) =
+    override suspend fun deleteNote(note: Note): Unit =
         noteDao.deleteNote(note.toNoteEntity())
 
-    override suspend fun updateReadStatus(id: Int, isRead: Boolean) =
+    override suspend fun updateReadStatus(id: Int, isRead: Boolean): Unit =
         noteDao.updateReadStatus(id, isRead)
 }
