@@ -14,15 +14,15 @@ class NotesRepositoryImpl(
     override fun getNoteById(id: Int): Flow<Note> =
         localDataSource.getNoteById(id)
 
-    override suspend fun addNote(note: Note) =
+    override suspend fun addNote(note: Note): Unit =
         localDataSource.insertNote(note)
 
-    override suspend fun updateNote(note: Note) =
+    override suspend fun updateNote(note: Note): Unit =
         localDataSource.updateNote(note)
 
-    override suspend fun deleteNote(note: Note) =
+    override suspend fun deleteNote(note: Note): Unit =
         localDataSource.deleteNote(note)
 
-    override suspend fun updateReadStatus(id: Int, isRead: Boolean) =
+    override suspend fun updateReadStatus(id: Int, isRead: Boolean): Unit =
         localDataSource.updateReadStatus(id, isRead)
 }
