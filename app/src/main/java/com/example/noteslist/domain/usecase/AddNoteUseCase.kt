@@ -7,15 +7,7 @@ import java.time.LocalDateTime
 class AddNoteUseCase(
     private val notesRepository: NotesRepository
 ) {
-    suspend fun execute(title: String, textNote: String, isImportant: Boolean = false) {
-        val newNote = Note(
-            id = 0,
-            title = title,
-            textNote = textNote,
-            isRead = false,
-            isImportant = isImportant,
-            localDate = LocalDateTime.now()
-        )
-        notesRepository.addNote(newNote)
+    suspend fun execute(note: Note) {
+        notesRepository.addNote(note)
     }
 }
