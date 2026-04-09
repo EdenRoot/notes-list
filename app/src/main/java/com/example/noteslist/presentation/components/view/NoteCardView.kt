@@ -1,4 +1,4 @@
-package com.example.noteslist.presentation.components
+package com.example.noteslist.presentation.components.view
 
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
@@ -17,7 +17,6 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import android.util.AttributeSet
-import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
@@ -147,15 +146,6 @@ class NoteCardView @JvmOverloads constructor(
         drawTitle(canvas)
         drawContent(canvas)
         drawFooter(canvas)
-    }
-
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.action == MotionEvent.ACTION_UP) {
-            performClick()
-            isRead = !isRead
-            return true
-        }
-        return true
     }
 
     override fun performClick(): Boolean {
