@@ -1,5 +1,12 @@
 <resources>
     <string name="app_name">NotesList</string>
+    <!-- MainActivity: -->
+    <string name="dialog_title_close_note">Закрыть заметку?</string>
+    <string name="dialog_message_data_loss">Это приведет к потере данных.</string>
+    <string name="dialog_title_exit_app">Выйти из приложения?</string>
+    <string name="dialog_message_exit_app">Вы уверены, что хотите выйти?</string>
+    <string name="dialog_button_yes">Да</string>
+    <string name="dialog_button_no">Нет</string>
 
     <!-- Details: -->
     <!-- DetailsTopAppBar -->

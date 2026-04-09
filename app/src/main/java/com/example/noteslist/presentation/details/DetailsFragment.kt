@@ -9,12 +9,12 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.fragment.findNavController
+import com.example.noteslist.MainActivity
 import com.example.noteslist.di.AppViewModelProvider
 
 class DetailsFragment : Fragment() {
 
-    private val viewModel: DetailsViewModel by viewModels { AppViewModelProvider.Factory }
+    val viewModel: DetailsViewModel by viewModels { AppViewModelProvider.Factory }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -33,9 +33,9 @@ class DetailsFragment : Fragment() {
                     onSaveButtonClick = { onSuccess -> viewModel.handleEvent(DetailsUiEvent.OnSaveClicked(onSuccess)) },
                     onDeleteButtonClick = {
                         viewModel.handleEvent(DetailsUiEvent.OnDeleteClicked)
-                        findNavController().popBackStack()
+                        (activity as? MainActivity)?.closeDetails()
                     },
-                    navigateToHomeScreen = { findNavController().popBackStack() },
+                    navigateToHomeScreen = { (activity as? MainActivity)?.handleBackNavigation() },
                 )
             }
         }

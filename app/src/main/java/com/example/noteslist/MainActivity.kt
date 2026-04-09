@@ -1,31 +1,19 @@
 package com.example.noteslist
 
 import android.os.Bundle
+import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.navigation.fragment.NavHostFragment
 import com.example.noteslist.databinding.ActivityMainBinding
-import com.example.noteslist.di.AppViewModelProvider
-import com.example.noteslist.domain.model.Note
-import com.example.noteslist.presentation.home.HomeUiEvent
-import com.example.noteslist.presentation.home.HomeUiState
-import com.example.noteslist.presentation.home.HomeViewModel
-import com.example.noteslist.presentation.recycler.DateHeaderDelegate
-import com.example.noteslist.presentation.recycler.DelegatingAdapter
-import com.example.noteslist.presentation.recycler.ImportantNoteDelegate
-import com.example.noteslist.presentation.recycler.NoteStackDelegate
-import com.example.noteslist.presentation.recycler.utils.NoteGrouper
-import kotlinx.coroutines.launch
+import com.example.noteslist.presentation.details.DetailsFragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var binding: ActivityMainBinding
+
+    lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,5 +26,71 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        onBackPressedDispatcher.addCallback(this) {
+            handleBackNavigation()
+        }
+    }
+
+    fun handleBackNavigation(onAfterClose: (() -> Unit)? = null) {
+        val landDetail = supportFragmentManager.findFragmentById(R.id.detail_container) as? DetailsFragment
+        val navHost = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
+        val portraitDetail = navHost?.childFragmentManager?.fragments?.find { it is DetailsFragment } as? DetailsFragment
+
+        val activeDetail = landDetail ?: portraitDetail
+
+        if (activeDetail != null) {
+            if (activeDetail.viewModel.isChanged) {
+                showConfirmDialog(
+                    title = getString(R.string.dialog_title_close_note),
+                    message = getString(R.string.dialog_message_data_loss),
+                    onConfirm = { closeDetails(onAfterClose) }
+                )
+            } else {
+                closeDetails(onAfterClose)
+            }
+        } else {
+            if (onAfterClose != null) {
+                onAfterClose()
+            } else {
+                showConfirmDialog(
+                    title = getString(R.string.dialog_title_exit_app),
+                    message = getString(R.string.dialog_message_exit_app),
+                    onConfirm = { finish() }
+                )
+            }
+        }
+    }
+
+    fun closeDetails(onAfterClose: (() -> Unit)? = null) {
+        val landDetail = supportFragmentManager.findFragmentById(R.id.detail_container)
+
+        if (landDetail != null) {
+            supportFragmentManager.beginTransaction()
+                .remove(landDetail)
+                .commitNow()
+            onAfterClose?.invoke()
+        } else {
+            val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+            val navController = navHostFragment.navController
+
+            if (onAfterClose != null) {
+                if (navController.currentDestination?.id == R.id.detailsFragment) {
+                    navController.popBackStack()
+                }
+                onAfterClose.invoke()
+            } else {
+                navController.popBackStack()
+            }
+        }
+    }
+
+    fun showConfirmDialog(title: String, message: String, onConfirm: () -> Unit) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(getString(R.string.dialog_button_yes)) { _, _ -> onConfirm() }
+            .setNegativeButton(getString(R.string.dialog_button_no), null)
+            .show()
     }
 }
