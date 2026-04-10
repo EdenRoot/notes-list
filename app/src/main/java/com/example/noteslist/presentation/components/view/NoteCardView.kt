@@ -264,7 +264,13 @@ class NoteCardView @JvmOverloads constructor(
 
     private fun updateText() {
         val maxWidth = cardRect.width() - paddingInnerPx * 2
-        if (maxWidth <= 0 || content.isEmpty()) return
+        if (maxWidth <= 0 || content.isEmpty()) {
+            line1 = ""
+            line2 = ""
+            contentLayout = null
+            fadeShader = null
+            return
+        }
 
         contentLayout = StaticLayout.Builder.obtain(
             content, 0, content.length, contentTextPaint, maxWidth.toInt()
