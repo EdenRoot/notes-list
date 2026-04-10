@@ -27,6 +27,22 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        if (binding.detailContainer != null) {
+            val navHostFragment =
+                supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+            val navController = navHostFragment.navController
+
+            if (navController.currentDestination?.id == R.id.detailsFragment) {
+                val args = navController.currentBackStackEntry?.arguments
+
+                navController.popBackStack()
+
+                supportFragmentManager.beginTransaction()
+                    .replace(R.id.detail_container, DetailsFragment::class.java, args)
+                    .commit()
+            }
+        }
+
         onBackPressedDispatcher.addCallback(this) {
             handleBackNavigation()
         }
