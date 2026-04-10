@@ -47,10 +47,11 @@ class HomeFragment : Fragment() {
         setupRecyclerView(binding)
 
         binding.fabAddNote.setOnClickListener {
-            val mainBinding = (activity as? MainActivity)?.binding
+            val mainActivity = activity as? MainActivity
+            val mainBinding = mainActivity?.binding
 
             if (mainBinding?.detailContainer != null) {
-                parentFragmentManager.beginTransaction()
+                mainActivity.supportFragmentManager.beginTransaction()
                     .replace(R.id.detail_container, DetailsFragment::class.java, null)
                     .commit()
             } else {
