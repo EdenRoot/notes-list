@@ -44,7 +44,7 @@ fun DetailsScreen(
         containerColor = Color.Transparent,
         topBar = {
             DetailsTopAppBar(
-                isEditMode = (uiState as? DetailsUiState.Content)?.id != 0,
+                isEditMode = (uiState as? DetailsUiState.Content)?.isEditMode ?: false,
                 onBackClick = navigateToHomeScreen,
                 onSaveClick = { onSaveButtonClick { navigateToHomeScreen() } }
             )
