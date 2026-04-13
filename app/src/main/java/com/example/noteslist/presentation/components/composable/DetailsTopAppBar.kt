@@ -40,7 +40,7 @@ fun DetailsTopAppBar(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = colorResource(R.color.md_theme_surface).copy(alpha = 0.8f)
         ),
-        windowInsets = WindowInsets(0.dp),
+        windowInsets = WindowInsets(),
         title = {
             Text(
                 text =
