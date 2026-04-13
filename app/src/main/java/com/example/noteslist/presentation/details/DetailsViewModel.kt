@@ -65,68 +65,72 @@ class DetailsViewModel(
     }
 
     private fun setImportant(isImportant: Boolean) {
-        _uiState.update {
-            (it as DetailsUiState.Content).copy(isImportant = isImportant)
+        _uiState.update { state ->
+            if (state is DetailsUiState.Content) state.copy(isImportant = isImportant)
+            else state
         }
     }
 
     private fun setTitle(title: String) {
-        _uiState.update {
-            (it as DetailsUiState.Content).copy(
-                title = title,
-                isTitleError = false
-            )
+        _uiState.update { state ->
+            if (state is DetailsUiState.Content) state.copy(title = title, isTitleError = false)
+            else state
         }
     }
 
     private fun setTextNote(textNote: String) {
-        _uiState.update {
-            (it as DetailsUiState.Content).copy(textNote = textNote)
+        _uiState.update { state ->
+            if (state is DetailsUiState.Content) state.copy(textNote = textNote)
+            else state
         }
     }
 
     private fun addOrUpdateNote(noteId: String?, onSuccess: () -> Unit) {
-        val state = _uiState.value as DetailsUiState.Content
+        val state = _uiState.value
 
-        if (state.title.isBlank()) {
-            _uiState.update { state.copy(isTitleError = true) }
-            return
-        }
+        if (state is DetailsUiState.Content) {
+            if (state.title.isBlank()) {
+                _uiState.update { state.copy(isTitleError = true) }
+                return
+            }
 
-        viewModelScope.launch(Dispatchers.IO) {
-            val note = Note(
-                id = state.id,
-                title = state.title,
-                textNote = state.textNote,
-                isRead = state.isRead,
-                isImportant = state.isImportant,
-                localDate = state.localDate ?: LocalDateTime.now()
-            )
+            viewModelScope.launch(Dispatchers.IO) {
+                val note = Note(
+                    id = state.id,
+                    title = state.title,
+                    textNote = state.textNote,
+                    isRead = state.isRead,
+                    isImportant = state.isImportant,
+                    localDate = state.localDate ?: LocalDateTime.now()
+                )
 
-            if (noteId != null) {
-                updateNoteUseCase.execute(note)
-            } else addNoteUseCase.execute(note)
+                if (noteId != null) {
+                    updateNoteUseCase.execute(note)
+                } else addNoteUseCase.execute(note)
 
-            withContext(Dispatchers.Main) {
-                onSuccess()
+                withContext(Dispatchers.Main) {
+                    onSuccess()
+                }
             }
         }
     }
 
     private fun deleteNote() {
-        val state = _uiState.value as DetailsUiState.Content
+        val state = _uiState.value
 
-        viewModelScope.launch(Dispatchers.IO) {
-            val note = Note(
-                id = state.id,
-                title = state.title,
-                textNote = state.textNote,
-                isRead = state.isRead,
-                isImportant = state.isImportant,
-                localDate = state.localDate ?: LocalDateTime.now()
-            )
+        if (state is DetailsUiState.Content) {
+            viewModelScope.launch(Dispatchers.IO) {
+                val note = Note(
+                    id = state.id,
+                    title = state.title,
+                    textNote = state.textNote,
+                    isRead = state.isRead,
+                    isImportant = state.isImportant,
+                    localDate = state.localDate ?: LocalDateTime.now()
+                )
 
-            deleteNoteUseCase.execute(note)
+                deleteNoteUseCase.execute(note)
+            }
         }
     }
 }
