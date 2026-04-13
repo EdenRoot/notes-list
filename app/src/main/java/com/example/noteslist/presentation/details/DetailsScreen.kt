@@ -61,7 +61,7 @@ fun DetailsScreen(
                 onTitleChanged = onTitleChanged,
                 onTextNoteChanged = onTextNoteChanged,
                 paddingValues = paddingValues,
-                localDate = uiState.localDate,
+                date = uiState.date,
                 isRead = uiState.isRead,
                 onImportantChanged = onImportantChanged,
                 onDeleteNote = onDeleteButtonClick,
@@ -75,7 +75,7 @@ fun DetailsScreen(
 private fun DetailsContent(
     title: String,
     textNote: String,
-    localDate: LocalDateTime?,
+    date: String,
     isRead: Boolean,
     isImportant: Boolean,
     isTitleError: Boolean,
@@ -106,7 +106,7 @@ private fun DetailsContent(
             ) {
                 NoteInfoTags(
                     label = stringResource(R.string.label_created),
-                    value = localDate?.format(DateTimeFormatter.ofPattern("dd.MM.yy")) ?: "--"
+                    value = date
                 )
                 NoteInfoTags(
                     label = stringResource(R.string.label_status),

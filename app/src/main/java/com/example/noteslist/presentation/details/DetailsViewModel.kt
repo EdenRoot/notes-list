@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 class DetailsViewModel(
     savedStateHandle: SavedStateHandle,
@@ -56,6 +57,8 @@ class DetailsViewModel(
                     isImportant = note.isImportant,
                     title = note.title,
                     textNote = note.textNote,
+                    date = note.localDate
+                        .format(DateTimeFormatter.ofPattern("dd.MM.yy")),
                     localDate = note.localDate,
                     isEditMode = true,
                     isTitleError = false
