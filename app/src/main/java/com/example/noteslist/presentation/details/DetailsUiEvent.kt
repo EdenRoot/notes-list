@@ -5,4 +5,5 @@ sealed interface DetailsUiEvent {
     data class OnTitleChanged(val title: String) : DetailsUiEvent
     data class OnTextNoteChanged(val textNote: String) : DetailsUiEvent
     data class OnSaveClicked(val onSuccess: () -> Unit) : DetailsUiEvent
+    data object OnDeleteClicked : DetailsUiEvent
 }

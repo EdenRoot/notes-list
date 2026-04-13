@@ -1,11 +1,11 @@
 package com.example.noteslist.presentation.details
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.noteslist.domain.model.Note
 import com.example.noteslist.domain.usecase.AddNoteUseCase
+import com.example.noteslist.domain.usecase.DeleteNoteUseCase
 import com.example.noteslist.domain.usecase.GetNoteByIdUseCase
 import com.example.noteslist.domain.usecase.UpdateNoteUseCase
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +21,8 @@ class DetailsViewModel(
     savedStateHandle: SavedStateHandle,
     private val updateNoteUseCase: UpdateNoteUseCase,
     private val getNoteByIdUseCase: GetNoteByIdUseCase,
-    private val addNoteUseCase: AddNoteUseCase
+    private val addNoteUseCase: AddNoteUseCase,
+    private val deleteNoteUseCase: DeleteNoteUseCase
 ) : ViewModel() {
     private val noteId: String? = savedStateHandle["noteId"]
 
@@ -40,6 +41,7 @@ class DetailsViewModel(
             is DetailsUiEvent.OnTitleChanged -> setTitle(event.title)
             is DetailsUiEvent.OnTextNoteChanged -> setTextNote(event.textNote)
             is DetailsUiEvent.OnSaveClicked -> addOrUpdateNote(noteId, event.onSuccess)
+            is DetailsUiEvent.OnDeleteClicked -> deleteNote()
         }
     }
 
@@ -107,6 +109,23 @@ class DetailsViewModel(
             withContext(Dispatchers.Main) {
                 onSuccess()
             }
+        }
+    }
+
+    private fun deleteNote() {
+        val state = _uiState.value as DetailsUiState.Content
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val note = Note(
+                id = state.id,
+                title = state.title,
+                textNote = state.textNote,
+                isRead = state.isRead,
+                isImportant = state.isImportant,
+                localDate = state.localDate ?: LocalDateTime.now()
+            )
+
+            deleteNoteUseCase.execute(note)
         }
     }
 }

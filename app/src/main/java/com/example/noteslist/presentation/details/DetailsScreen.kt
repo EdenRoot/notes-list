@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.noteslist.R
+import com.example.noteslist.presentation.components.composable.DeleteNoteButton
 import com.example.noteslist.presentation.components.composable.DetailsTopAppBar
 import com.example.noteslist.presentation.components.composable.NoteInfoTags
 import com.example.noteslist.presentation.components.composable.NoteTextField
@@ -35,6 +36,7 @@ fun DetailsScreen(
     onTextNoteChanged: (String) -> Unit,
     onImportantChanged: (Boolean) -> Unit,
     onSaveButtonClick: (onSuccess: () -> Unit) -> Unit,
+    onDeleteButtonClick: () -> Unit,
     navigateToHomeScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -62,6 +64,7 @@ fun DetailsScreen(
                 localDate = uiState.localDate,
                 isRead = uiState.isRead,
                 onImportantChanged = onImportantChanged,
+                onDeleteNote = onDeleteButtonClick,
                 modifier = modifier
             )
         }
@@ -80,11 +83,12 @@ private fun DetailsContent(
     onTitleChanged: (String) -> Unit,
     onTextNoteChanged: (String) -> Unit,
     onImportantChanged: (Boolean) -> Unit,
+    onDeleteNote: () -> Unit,
     paddingValues: PaddingValues = PaddingValues(0.dp),
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .padding(paddingValues)
             .fillMaxSize()
             .padding(horizontal = 20.dp)
@@ -135,7 +139,13 @@ private fun DetailsContent(
             shape = RoundedCornerShape(24.dp)
         )
 
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+
+        if (isEditMode) {
+            DeleteNoteButton(
+                onDeleteClick = onDeleteNote
+            )
+        }
     }
 }
 
@@ -148,7 +158,8 @@ fun DetailsScreenPreview() {
             title = "Заголовок заметки",
             textNote = "1. Первая строчка напдись текст\n2. Вторая строчка напдись текст\n3. Третья строчка напдись текст",
             isImportant = true,
-            id = 0
+            id = 0,
+            isEditMode = true
         )
 
         DetailsScreen(
@@ -157,6 +168,7 @@ fun DetailsScreenPreview() {
             onTextNoteChanged = {},
             onImportantChanged = {},
             onSaveButtonClick = {},
+            onDeleteButtonClick = {},
             navigateToHomeScreen = {},
         )
     }

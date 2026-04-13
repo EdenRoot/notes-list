@@ -31,6 +31,10 @@ class DetailsFragment : Fragment() {
                     onTextNoteChanged = { viewModel.handleEvent(DetailsUiEvent.OnTextNoteChanged(it)) },
                     onImportantChanged = { viewModel.handleEvent(DetailsUiEvent.OnChangeImportantStatus(it)) },
                     onSaveButtonClick = { onSuccess -> viewModel.handleEvent(DetailsUiEvent.OnSaveClicked(onSuccess)) },
+                    onDeleteButtonClick = {
+                        viewModel.handleEvent(DetailsUiEvent.OnDeleteClicked)
+                        findNavController().popBackStack()
+                    },
                     navigateToHomeScreen = { findNavController().popBackStack() },
                 )
             }
