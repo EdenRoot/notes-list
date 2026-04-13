@@ -135,6 +135,8 @@ private fun DetailsContent(
             value = textNote,
             onValueChange = onTextNoteChanged,
             placeholder = stringResource(R.string.placeholder_note_text),
+            isHeader = false,
+            singleLine = false,
             minHeight = 300.dp,
             shape = RoundedCornerShape(24.dp)
         )
