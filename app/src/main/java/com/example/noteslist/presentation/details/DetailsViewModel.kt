@@ -10,6 +10,7 @@ import com.example.noteslist.domain.usecase.GetNoteByIdUseCase
 import com.example.noteslist.domain.usecase.UpdateNoteUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -33,7 +34,7 @@ class DetailsViewModel(
     private val _uiState = MutableStateFlow<DetailsUiState>(
         DetailsUiState.Content()
     )
-    val uiState = _uiState.asStateFlow()
+    val uiState: StateFlow<DetailsUiState> = _uiState.asStateFlow()
 
     fun handleEvent(event: DetailsUiEvent) {
         when (event) {
