@@ -2,7 +2,6 @@ package com.example.noteslist.presentation.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,8 +25,6 @@ import com.example.noteslist.presentation.components.composable.DetailsTopAppBar
 import com.example.noteslist.presentation.components.composable.NoteInfoTags
 import com.example.noteslist.presentation.components.composable.NoteTextField
 import com.example.noteslist.presentation.components.composable.PrioritySelectorCard
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 @Composable
 fun DetailsScreen(
@@ -60,12 +57,11 @@ fun DetailsScreen(
                 isEditMode = uiState.isEditMode,
                 onTitleChanged = onTitleChanged,
                 onTextNoteChanged = onTextNoteChanged,
-                paddingValues = paddingValues,
                 date = uiState.date,
                 isRead = uiState.isRead,
                 onImportantChanged = onImportantChanged,
                 onDeleteNote = onDeleteButtonClick,
-                modifier = modifier
+                modifier = modifier.padding(paddingValues)
             )
         }
     }
@@ -84,12 +80,10 @@ private fun DetailsContent(
     onTextNoteChanged: (String) -> Unit,
     onImportantChanged: (Boolean) -> Unit,
     onDeleteNote: () -> Unit,
-    paddingValues: PaddingValues = PaddingValues(0.dp),
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
-            .padding(paddingValues)
             .fillMaxSize()
             .padding(horizontal = 20.dp)
             .verticalScroll(rememberScrollState()),
