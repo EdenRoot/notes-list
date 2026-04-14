@@ -56,7 +56,7 @@ class MainActivity : AppCompatActivity() {
         val activeDetail = landDetail ?: portraitDetail
 
         if (activeDetail != null) {
-            if (activeDetail.viewModel.isChanged) {
+            if (activeDetail.isContentChanged()) {
                 showConfirmDialog(
                     title = getString(R.string.dialog_title_close_note),
                     message = getString(R.string.dialog_message_data_loss),

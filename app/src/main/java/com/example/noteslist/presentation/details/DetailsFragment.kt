@@ -14,7 +14,9 @@ import com.example.noteslist.di.AppViewModelProvider
 
 class DetailsFragment : Fragment() {
 
-    val viewModel: DetailsViewModel by viewModels { AppViewModelProvider.Factory }
+    private val viewModel: DetailsViewModel by viewModels { AppViewModelProvider.Factory }
+
+    fun isContentChanged(): Boolean = viewModel.isChanged
 
     override fun onCreateView(
         inflater: LayoutInflater,
