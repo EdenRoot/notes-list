@@ -1,6 +1,7 @@
 package com.example.noteslist.presentation.details
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,11 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -25,6 +29,7 @@ import com.example.noteslist.presentation.components.composable.DetailsTopAppBar
 import com.example.noteslist.presentation.components.composable.NoteInfoTags
 import com.example.noteslist.presentation.components.composable.NoteTextField
 import com.example.noteslist.presentation.components.composable.PrioritySelectorCard
+import java.time.LocalDateTime
 
 @Composable
 fun DetailsScreen(
@@ -41,7 +46,7 @@ fun DetailsScreen(
         containerColor = Color.Transparent,
         topBar = {
             DetailsTopAppBar(
-                isEditMode = (uiState as? DetailsUiState.Content)?.isEditMode ?: false,
+                isEditMode =  if (uiState is DetailsUiState.Content) uiState.isEditMode else null,
                 onBackClick = navigateToHomeScreen,
                 onSaveClick = { onSaveButtonClick { navigateToHomeScreen() } }
             )
@@ -63,6 +68,7 @@ fun DetailsScreen(
                 onDeleteNote = onDeleteButtonClick,
                 modifier = modifier.padding(paddingValues)
             )
+            is DetailsUiState.Loading -> DetailsLoading(modifier = modifier.padding(paddingValues))
         }
     }
 }
@@ -145,17 +151,35 @@ private fun DetailsContent(
     }
 }
 
+@Composable
+private fun DetailsLoading(
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(
+            color = colorResource(R.color.md_theme_primary)
+        )
+    }
+}
+
 @Preview(showBackground = true, name = "DetailsScreen Dark", uiMode = 32)
 @Preview(showBackground = true, name = "DetailsScreen Light")
 @Composable
-fun DetailsScreenPreview() {
+private fun DetailsScreenPreview() {
     MaterialTheme {
         val mockState = DetailsUiState.Content(
             title = "Заголовок заметки",
             textNote = "1. Первая строчка напдись текст\n2. Вторая строчка напдись текст\n3. Третья строчка напдись текст",
             isImportant = true,
             id = 0,
-            isEditMode = true
+            isEditMode = true,
+            isRead = true,
+            date = "13.3.7",
+            localDate = LocalDateTime.of(2025, 1, 1, 12, 0, 0),
+            isTitleError = false
         )
 
         DetailsScreen(
@@ -167,5 +191,14 @@ fun DetailsScreenPreview() {
             onDeleteButtonClick = {},
             navigateToHomeScreen = {},
         )
+    }
+}
+
+@Preview(showBackground = true, name = "DetailsLoading Dark", uiMode = 32)
+@Preview(showBackground = true, name = "DetailsLoading Light")
+@Composable
+private fun DetailsLoadingPreview() {
+    MaterialTheme {
+        DetailsLoading()
     }
 }

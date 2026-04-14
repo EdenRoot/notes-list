@@ -5,6 +5,7 @@
     <!-- DetailsTopAppBar -->
     <string name="title_new_note">Новая заметка</string>
     <string name="title_edit_note">Редактирование</string>
+    <string name="title_loading_note">Загрузка...</string>
     <string name="cd_navigate_back">Назад</string>
     <string name="action_add">Добавить</string>
     <string name="action_save">Сохранить</string>

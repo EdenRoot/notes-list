@@ -28,14 +28,16 @@ class DetailsViewModel(
 ) : ViewModel() {
     private val noteId: String? = savedStateHandle["noteId"]
 
+    private val _uiState = MutableStateFlow<DetailsUiState>(
+        DetailsUiState.Loading
+    )
+
+    val uiState: StateFlow<DetailsUiState> = _uiState.asStateFlow()
+
     init {
         if (noteId != null) loadNote(noteId.toInt())
+        else setupNewNote()
     }
-
-    private val _uiState = MutableStateFlow<DetailsUiState>(
-        DetailsUiState.Content()
-    )
-    val uiState: StateFlow<DetailsUiState> = _uiState.asStateFlow()
 
     fun handleEvent(event: DetailsUiEvent) {
         when (event) {
@@ -45,6 +47,21 @@ class DetailsViewModel(
             is DetailsUiEvent.OnSaveClicked -> addOrUpdateNote(noteId, event.onSuccess)
             is DetailsUiEvent.OnDeleteClicked -> deleteNote()
         }
+    }
+
+    private fun setupNewNote() {
+        val localDateNow = LocalDateTime.now()
+        _uiState.value = DetailsUiState.Content(
+            id = 0,
+            title = "",
+            textNote = "",
+            date = localDateNow.format(DateTimeFormatter.ofPattern("dd.MM.yy")),
+            localDate = localDateNow,
+            isEditMode = false,
+            isTitleError = false,
+            isRead = false,
+            isImportant = false
+        )
     }
 
     private fun loadNote(noteId: Int) {
@@ -104,7 +121,7 @@ class DetailsViewModel(
                     textNote = state.textNote,
                     isRead = state.isRead,
                     isImportant = state.isImportant,
-                    localDate = state.localDate ?: LocalDateTime.now()
+                    localDate = state.localDate
                 )
 
                 if (noteId != null) {
@@ -129,7 +146,7 @@ class DetailsViewModel(
                     textNote = state.textNote,
                     isRead = state.isRead,
                     isImportant = state.isImportant,
-                    localDate = state.localDate ?: LocalDateTime.now()
+                    localDate = state.localDate
                 )
 
                 deleteNoteUseCase.execute(note)
