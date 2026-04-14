@@ -9,6 +9,7 @@ import com.example.noteslist.domain.usecase.DeleteNoteUseCase
 import com.example.noteslist.domain.usecase.GetNoteByIdUseCase
 import com.example.noteslist.domain.usecase.UpdateNoteUseCase
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -139,7 +140,7 @@ class DetailsViewModel(
         val state = _uiState.value
 
         if (state is DetailsUiState.Content) {
-            viewModelScope.launch(Dispatchers.IO) {
+            GlobalScope.launch(Dispatchers.IO) {
                 val note = Note(
                     id = state.id,
                     title = state.title,
