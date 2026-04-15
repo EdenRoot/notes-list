@@ -37,7 +37,7 @@ fun DetailsScreen(
     onTitleChanged: (String) -> Unit,
     onTextNoteChanged: (String) -> Unit,
     onImportantChanged: (Boolean) -> Unit,
-    onSaveButtonClick: (onSuccess: () -> Unit) -> Unit,
+    onSaveButtonClick: () -> Unit,
     onDeleteButtonClick: () -> Unit,
     navigateToHomeScreen: () -> Unit,
     modifier: Modifier = Modifier
@@ -48,7 +48,14 @@ fun DetailsScreen(
             DetailsTopAppBar(
                 isEditMode =  if (uiState is DetailsUiState.Content) uiState.isEditMode else null,
                 onBackClick = navigateToHomeScreen,
-                onSaveClick = { onSaveButtonClick { navigateToHomeScreen() } }
+                onSaveClick = {
+                    onSaveButtonClick()
+                    if (uiState is DetailsUiState.Content) {
+                        if (uiState.title.isNotBlank()) {
+                            navigateToHomeScreen()
+                        }
+                    }
+                }
             )
         },
         modifier = Modifier

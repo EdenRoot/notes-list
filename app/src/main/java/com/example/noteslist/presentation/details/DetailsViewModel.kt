@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -45,7 +44,7 @@ class DetailsViewModel(
             is DetailsUiEvent.OnChangeImportantStatus -> setImportant(event.isImportant)
             is DetailsUiEvent.OnTitleChanged -> setTitle(event.title)
             is DetailsUiEvent.OnTextNoteChanged -> setTextNote(event.textNote)
-            is DetailsUiEvent.OnSaveClicked -> addOrUpdateNote(noteId, event.onSuccess)
+            is DetailsUiEvent.OnSaveClicked -> addOrUpdateNote(noteId)
             is DetailsUiEvent.OnDeleteClicked -> deleteNote()
         }
     }
@@ -106,7 +105,7 @@ class DetailsViewModel(
         }
     }
 
-    private fun addOrUpdateNote(noteId: String?, onSuccess: () -> Unit) {
+    private fun addOrUpdateNote(noteId: String?) {
         val state = _uiState.value
 
         if (state is DetailsUiState.Content) {
@@ -115,7 +114,7 @@ class DetailsViewModel(
                 return
             }
 
-            viewModelScope.launch(Dispatchers.IO) {
+            GlobalScope.launch(Dispatchers.IO) {
                 val note = Note(
                     id = state.id,
                     title = state.title,
@@ -128,10 +127,6 @@ class DetailsViewModel(
                 if (noteId != null) {
                     updateNoteUseCase.execute(note)
                 } else addNoteUseCase.execute(note)
-
-                withContext(Dispatchers.Main) {
-                    onSuccess()
-                }
             }
         }
     }
