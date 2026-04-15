@@ -32,11 +32,8 @@ class DetailsFragment : Fragment() {
                     onTitleChanged = { viewModel.handleEvent(DetailsUiEvent.OnTitleChanged(it)) },
                     onTextNoteChanged = { viewModel.handleEvent(DetailsUiEvent.OnTextNoteChanged(it)) },
                     onImportantChanged = { viewModel.handleEvent(DetailsUiEvent.OnChangeImportantStatus(it)) },
-                    onSaveButtonClick = { onSuccess -> viewModel.handleEvent(DetailsUiEvent.OnSaveClicked(onSuccess)) },
-                    onDeleteButtonClick = {
-                        viewModel.handleEvent(DetailsUiEvent.OnDeleteClicked)
-                        (activity as? MainActivity)?.closeDetails()
-                    },
+                    onSaveButtonClick = { viewModel.handleEvent(DetailsUiEvent.OnSaveClicked) },
+                    onDeleteButtonClick = { viewModel.handleEvent(DetailsUiEvent.OnDeleteClicked) },
                     navigateToHomeScreen = { (activity as? MainActivity)?.handleBackNavigation() },
                 )
             }

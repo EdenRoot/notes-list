@@ -30,7 +30,7 @@ import com.example.noteslist.R
 
 @Composable
 fun DetailsTopAppBar(
-    isEditMode: Boolean,
+    isEditMode: Boolean?,
     onBackClick: () -> Unit,
     onSaveClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -40,12 +40,14 @@ fun DetailsTopAppBar(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = colorResource(R.color.md_theme_surface).copy(alpha = 0.8f)
         ),
-        windowInsets = WindowInsets(0.dp),
+        windowInsets = WindowInsets(),
         title = {
             Text(
-                text =
-                    if (!isEditMode) stringResource(R.string.title_new_note)
-                    else stringResource(R.string.title_edit_note),
+                text = when (isEditMode) {
+                    true -> stringResource(R.string.title_edit_note)
+                    false -> stringResource(R.string.title_new_note)
+                    null -> stringResource(R.string.title_loading_note)
+                },
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = colorResource(R.color.md_theme_onSurface),
                 textAlign = TextAlign.Start
@@ -63,30 +65,32 @@ fun DetailsTopAppBar(
             }
         },
         actions = {
-            Button(
-                onClick = onSaveClick,
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colorResource(R.color.md_theme_primary)
-                ),
-                contentPadding = PaddingValues(horizontal = 12.dp)
-            ) {
-                Text(
-                    text =
-                        if (!isEditMode) stringResource(R.string.action_add)
-                        else stringResource(R.string.action_save),
-                    fontWeight = FontWeight.Bold,
-                    color = colorResource(R.color.md_theme_onSurface)
-                )
-                Spacer(Modifier.width(8.dp))
-                Icon(
-                    painter = painterResource(id =
-                        if (isEditMode) R.drawable.ic_save_diskette
-                        else R.drawable.ic_save_pencil
+            if (isEditMode != null) {
+                Button(
+                    onClick = onSaveClick,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colorResource(R.color.md_theme_primary)
                     ),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
+                    contentPadding = PaddingValues(horizontal = 12.dp)
+                ) {
+                    Text(
+                        text =
+                            if (!isEditMode) stringResource(R.string.action_add)
+                            else stringResource(R.string.action_save),
+                        fontWeight = FontWeight.Bold,
+                        color = colorResource(R.color.md_theme_onSurface)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        painter = painterResource(id =
+                            if (isEditMode) R.drawable.ic_save_diskette
+                            else R.drawable.ic_save_pencil
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
         }
     )
@@ -115,6 +119,21 @@ fun TopAppBarEditPreview() {
         Surface {
             DetailsTopAppBar(
                 isEditMode = true,
+                onBackClick = {},
+                onSaveClick = {}
+            )
+        }
+    }
+}
+
+@Preview(name = "Light - Edit Mode", showBackground = true)
+@Preview(name = "Dark - Edit Mode", showBackground = true, uiMode = 32)
+@Composable
+fun TopAppBarLoadingPreview() {
+    MaterialTheme {
+        Surface {
+            DetailsTopAppBar(
+                isEditMode = null,
                 onBackClick = {},
                 onSaveClick = {}
             )

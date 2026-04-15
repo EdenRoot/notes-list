@@ -19,7 +19,7 @@ fun NoteInfoTags(
     value: String,
     modifier: Modifier = Modifier
 ) {
-    Column {
+    Column(modifier = modifier) {
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
