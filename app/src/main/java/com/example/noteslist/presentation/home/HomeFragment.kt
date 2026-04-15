@@ -1,22 +1,25 @@
 package com.example.noteslist.presentation.home
 
-import androidx.fragment.app.viewModels
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navOptions
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.noteslist.MainActivity
 import com.example.noteslist.R
 import com.example.noteslist.databinding.FragmentHomeBinding
 import com.example.noteslist.di.AppViewModelProvider
 import com.example.noteslist.domain.model.Note
+import com.example.noteslist.presentation.details.DetailsFragment
 import com.example.noteslist.presentation.recycler.DateHeaderDelegate
 import com.example.noteslist.presentation.recycler.DelegatingAdapter
 import com.example.noteslist.presentation.recycler.ImportantNoteDelegate
@@ -44,7 +47,16 @@ class HomeFragment : Fragment() {
         setupRecyclerView(binding)
 
         binding.fabAddNote.setOnClickListener {
-            findNavController().navigate(R.id.action_homeFragment_to_detailsFragment)
+            val mainActivity = activity as? MainActivity
+            val mainBinding = mainActivity?.binding
+
+            if (mainBinding?.detailContainer != null) {
+                mainActivity.supportFragmentManager.beginTransaction()
+                    .replace(R.id.detail_container, DetailsFragment::class.java, null)
+                    .commit()
+            } else {
+                findNavController().navigate(R.id.action_homeFragment_to_detailsFragment)
+            }
         }
 
         binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -87,8 +99,23 @@ class HomeFragment : Fragment() {
         }
 
         val onNoteClick = { noteId: Int ->
-            val bundle = bundleOf("noteId" to noteId.toString())
-            findNavController().navigate(R.id.action_homeFragment_to_detailsFragment, bundle)
+            val mainActivity = activity as? MainActivity
+
+            val openNext = {
+                val bundle = bundleOf("noteId" to noteId.toString())
+                if (mainActivity?.binding?.detailContainer != null) {
+                    mainActivity.supportFragmentManager.beginTransaction()
+                        .replace(R.id.detail_container, DetailsFragment::class.java, bundle)
+                        .commit()
+                } else {
+                    findNavController().navigate(R.id.detailsFragment, bundle, navOptions {
+                        popUpTo(R.id.homeFragment) { inclusive = false }
+                    })
+                }
+                Unit
+            }
+            mainActivity?.handleBackNavigation(onAfterClose = openNext)
+            Unit
         }
 
         val delegates = listOf(

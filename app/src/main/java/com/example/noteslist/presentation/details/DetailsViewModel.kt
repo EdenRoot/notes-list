@@ -28,6 +28,17 @@ class DetailsViewModel(
 ) : ViewModel() {
     private val noteId: String? = savedStateHandle["noteId"]
 
+    private var initialNote: Note? = null
+
+    val isChanged: Boolean
+        get() {
+            val state = _uiState.value as? DetailsUiState.Content ?: return false
+            return if (initialNote == null) state.title.isNotBlank() || state.textNote.isNotBlank()
+            else state.title != initialNote?.title ||
+                    state.textNote != initialNote?.textNote ||
+                    state.isImportant != initialNote?.isImportant
+        }
+
     private val _uiState = MutableStateFlow<DetailsUiState>(
         DetailsUiState.Loading
     )
@@ -67,6 +78,7 @@ class DetailsViewModel(
     private fun loadNote(noteId: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             val note = getNoteByIdUseCase.execute(noteId).first()
+            initialNote = note
             _uiState.update {
                 DetailsUiState.Content(
                     id = noteId,
@@ -127,26 +139,17 @@ class DetailsViewModel(
                 if (noteId != null) {
                     updateNoteUseCase.execute(note)
                 } else addNoteUseCase.execute(note)
+
+                initialNote = note
             }
         }
     }
 
     private fun deleteNote() {
-        val state = _uiState.value
+        val note = initialNote ?: return
 
-        if (state is DetailsUiState.Content) {
-            GlobalScope.launch(Dispatchers.IO) {
-                val note = Note(
-                    id = state.id,
-                    title = state.title,
-                    textNote = state.textNote,
-                    isRead = state.isRead,
-                    isImportant = state.isImportant,
-                    localDate = state.localDate
-                )
-
-                deleteNoteUseCase.execute(note)
-            }
+        GlobalScope.launch(Dispatchers.IO) {
+            deleteNoteUseCase.execute(note)
         }
     }
 }
