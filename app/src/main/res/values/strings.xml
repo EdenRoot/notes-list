@@ -1,7 +1,29 @@
 <resources>
     <string name="app_name">NotesList</string>
-    <string name="main_button_click_me">Нажми меня!</string>
-    <string name="main_hello_world">Привет мир!</string>
-    <string name="main_usage_viewbinding_Instead_findviewbyid"><![CDATA[Использование \"viewBinding\" вместо \"findViewById<>\"]]></string>
-    <string name="main_button_question">Зачем ты нажал на меня? Нажми обратно</string>
+
+    <!-- Details: -->
+    <!-- DetailsTopAppBar -->
+    <string name="title_new_note">Новая заметка</string>
+    <string name="title_edit_note">Редактирование</string>
+    <string name="title_loading_note">Загрузка...</string>
+    <string name="cd_navigate_back">Назад</string>
+    <string name="action_add">Добавить</string>
+    <string name="action_save">Сохранить</string>
+
+    <!-- NoteTextField -->
+    <string name="error_empty_field">Заполните поле</string>
+    <string name="placeholder_title">Введите заголовок...</string>
+
+    <!-- PrioritySelectorCard -->
+    <string name="label_important_note">Важная заметка</string>
+
+    <!-- DetailsContent -->
+    <string name="label_created">Создано</string>
+    <string name="label_status">Статус</string>
+    <string name="status_read">Прочитано</string>
+    <string name="status_unread">Не прочитано</string>
+    <string name="placeholder_note_text">Начните писать здесь...</string>
+
+    <!-- DeleteNoteButton -->
+    <string name="button_delete_note">"Удалить заметку"</string>
 </resources>

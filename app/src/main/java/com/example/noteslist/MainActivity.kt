@@ -25,13 +25,7 @@ import com.example.noteslist.presentation.recycler.utils.NoteGrouper
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var adapter: DelegatingAdapter
     private lateinit var binding: ActivityMainBinding
-
-    private val viewModel: HomeViewModel by viewModels {
-        AppViewModelProvider.Factory
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,43 +33,10 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        recyclerView = binding.recyclerView
-        recyclerView.layoutManager = LinearLayoutManager(this)
-
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.homeUiState.collect { state ->
-                    when (state) {
-                        is HomeUiState.Content -> {
-                            val itemForAdapter = NoteGrouper.groupNotes(state.groupedNotes)
-                            adapter.submitList(itemForAdapter)
-                        }
-
-                        is HomeUiState.Empty -> {
-                            adapter.submitList(emptyList())
-                        }
-                    }
-                }
-            }
-        }
-
-        val onNoteReadStatus = { note: Note ->
-            viewModel.handleEvent(HomeUiEvent.OnChangeReadStatus(note))
-        }
-
-        val delegates = listOf(
-            DateHeaderDelegate(),
-            ImportantNoteDelegate(onNoteReadStatus),
-            NoteStackDelegate(onNoteReadStatus)
-        )
-
-        adapter = DelegatingAdapter(delegates)
-        recyclerView.adapter = adapter
     }
 }

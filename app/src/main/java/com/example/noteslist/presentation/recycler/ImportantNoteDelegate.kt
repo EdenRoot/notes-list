@@ -3,10 +3,11 @@ package com.example.noteslist.presentation.recycler
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.noteslist.domain.model.Note
-import com.example.noteslist.presentation.components.NoteCardView
+import com.example.noteslist.presentation.components.view.NoteCardView
 
 class ImportantNoteDelegate(
-    private val onNoteReadChanged: (Note) -> Unit
+    private val onNoteReadChanged: (Note) -> Unit,
+    private val onNoteClick: (Int) -> Unit
 ) : AdapterDelegate<ListItem, ImportantNoteDelegate.ImportantNoteViewHolder>() {
 
     override fun isForViewType(item: ListItem): Boolean = item is ListItem.ImportantNoteItem
@@ -18,7 +19,7 @@ class ImportantNoteDelegate(
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
         }
-        return ImportantNoteViewHolder(noteView, onNoteReadChanged)
+        return ImportantNoteViewHolder(noteView, onNoteReadChanged, onNoteClick)
     }
 
     override fun onBindViewHolder(
@@ -31,15 +32,23 @@ class ImportantNoteDelegate(
 
     class ImportantNoteViewHolder(
         val itemView: NoteCardView,
-        onNoteReadStatus: (Note) -> Unit
+        onNoteReadStatus: (Note) -> Unit,
+        onNoteClick: (Int) -> Unit
     ) : RecyclerView.ViewHolder(itemView) {
         private var currentNote: Note? = null
 
         init {
             itemView.setOnClickListener {
                 currentNote?.let { note ->
+                    onNoteClick(note.id)
+                }
+            }
+
+            itemView.setOnLongClickListener {
+                currentNote?.let { note ->
                     onNoteReadStatus(note)
                 }
+                true
             }
         }
 

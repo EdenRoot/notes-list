@@ -1,4 +1,4 @@
-package com.example.noteslist.presentation.components
+package com.example.noteslist.presentation.components.view
 
 import android.content.Context
 import android.transition.TransitionManager

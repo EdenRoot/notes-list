@@ -21,6 +21,10 @@ object AppViewModelProvider {
         initializer {
             DetailsViewModel(
                 createSavedStateHandle(),
+                notesApplication().container.updateNoteUseCase,
+                notesApplication().container.getNoteByIdUseCase,
+                notesApplication().container.addNoteUseCase,
+                notesApplication().container.deleteNoteUseCase
             )
         }
     }
