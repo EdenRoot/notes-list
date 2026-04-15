@@ -125,3 +125,18 @@ fun TopAppBarEditPreview() {
         }
     }
 }
+
+@Preview(name = "Light - Edit Mode", showBackground = true)
+@Preview(name = "Dark - Edit Mode", showBackground = true, uiMode = 32)
+@Composable
+fun TopAppBarLoadingPreview() {
+    MaterialTheme {
+        Surface {
+            DetailsTopAppBar(
+                isEditMode = null,
+                onBackClick = {},
+                onSaveClick = {}
+            )
+        }
+    }
+}
