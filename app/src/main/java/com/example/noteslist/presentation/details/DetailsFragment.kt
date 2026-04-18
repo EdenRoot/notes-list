@@ -35,6 +35,7 @@ class DetailsFragment : Fragment() {
                     onSaveButtonClick = { viewModel.handleEvent(DetailsUiEvent.OnSaveClicked) },
                     onDeleteButtonClick = { viewModel.handleEvent(DetailsUiEvent.OnDeleteClicked) },
                     navigateToHomeScreen = { (activity as? MainActivity)?.handleBackNavigation() },
+                    closeDetailsScreen = { (activity as? MainActivity)?.closeDetails() }
                 )
             }
         }

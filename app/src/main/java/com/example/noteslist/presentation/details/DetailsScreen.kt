@@ -40,6 +40,7 @@ fun DetailsScreen(
     onSaveButtonClick: () -> Unit,
     onDeleteButtonClick: () -> Unit,
     navigateToHomeScreen: () -> Unit,
+    closeDetailsScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -52,7 +53,7 @@ fun DetailsScreen(
                     onSaveButtonClick()
                     if (uiState is DetailsUiState.Content) {
                         if (uiState.title.isNotBlank()) {
-                            navigateToHomeScreen()
+                            closeDetailsScreen()
                         }
                     }
                 }
@@ -72,7 +73,10 @@ fun DetailsScreen(
                 date = uiState.date,
                 isRead = uiState.isRead,
                 onImportantChanged = onImportantChanged,
-                onDeleteNote = onDeleteButtonClick,
+                onDeleteNote = {
+                    onDeleteButtonClick()
+                    closeDetailsScreen()
+                },
                 modifier = modifier.padding(paddingValues)
             )
             is DetailsUiState.Loading -> DetailsLoading(modifier = modifier.padding(paddingValues))
@@ -197,6 +201,7 @@ private fun DetailsScreenPreview() {
             onSaveButtonClick = {},
             onDeleteButtonClick = {},
             navigateToHomeScreen = {},
+            closeDetailsScreen = {},
         )
     }
 }
