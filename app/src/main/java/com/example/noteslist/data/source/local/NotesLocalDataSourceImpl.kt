@@ -5,8 +5,11 @@ import com.example.noteslist.data.mapper.toNoteEntity
 import com.example.noteslist.domain.model.Note
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class NotesLocalDataSourceImpl(
+@Singleton
+class NotesLocalDataSourceImpl @Inject constructor(
     private val noteDao: NoteDao
 ) : NotesLocalDataSource {
     override fun getAllNotes(): Flow<List<Note>> =
