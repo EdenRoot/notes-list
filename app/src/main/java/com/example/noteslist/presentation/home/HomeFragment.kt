@@ -1,5 +1,6 @@
 package com.example.noteslist.presentation.home
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -8,6 +9,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
@@ -15,9 +17,9 @@ import androidx.navigation.navOptions
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.noteslist.MainActivity
+import com.example.noteslist.NotesApplication
 import com.example.noteslist.R
 import com.example.noteslist.databinding.FragmentHomeBinding
-import com.example.noteslist.di.AppViewModelProvider
 import com.example.noteslist.domain.model.Note
 import com.example.noteslist.presentation.details.DetailsFragment
 import com.example.noteslist.presentation.recycler.DateHeaderDelegate
@@ -26,10 +28,14 @@ import com.example.noteslist.presentation.recycler.ImportantNoteDelegate
 import com.example.noteslist.presentation.recycler.NoteStackDelegate
 import com.example.noteslist.presentation.recycler.utils.NoteGrouper
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 class HomeFragment : Fragment() {
 
-    private val viewModel: HomeViewModel by viewModels { AppViewModelProvider.Factory }
+    @Inject
+    lateinit var viewModelFactory: ViewModelProvider.Factory
+
+    private val viewModel by viewModels<HomeViewModel> { viewModelFactory }
     private lateinit var adapter: DelegatingAdapter
 
     override fun onCreateView(
@@ -38,6 +44,11 @@ class HomeFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         return FragmentHomeBinding.inflate(inflater, container, false).root
+    }
+
+    override fun onAttach(context: Context) {
+        (requireContext().applicationContext as NotesApplication).appComponent.inject(this)
+        super.onAttach(context)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
