@@ -8,9 +8,6 @@ import com.example.noteslist.domain.usecase.AddNoteUseCase
 import com.example.noteslist.domain.usecase.DeleteNoteUseCase
 import com.example.noteslist.domain.usecase.GetNoteByIdUseCase
 import com.example.noteslist.domain.usecase.UpdateNoteUseCase
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +19,8 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-class DetailsViewModel @AssistedInject constructor(
-    @Assisted savedStateHandle: SavedStateHandle,
+class DetailsViewModel(
+    savedStateHandle: SavedStateHandle,
     private val updateNoteUseCase: UpdateNoteUseCase,
     private val getNoteByIdUseCase: GetNoteByIdUseCase,
     private val addNoteUseCase: AddNoteUseCase,
@@ -154,10 +151,5 @@ class DetailsViewModel @AssistedInject constructor(
         GlobalScope.launch(Dispatchers.IO) {
             deleteNoteUseCase.execute(note)
         }
-    }
-
-    @AssistedFactory
-    interface Factory {
-        fun create(savedStateHandle: SavedStateHandle): DetailsViewModel
     }
 }

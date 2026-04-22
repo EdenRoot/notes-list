@@ -11,9 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-class HomeViewModel @Inject constructor(
+class HomeViewModel(
     getAllNotesUseCase: GetAllNotesUseCase,
     private val updateNoteReadStatusUseCase: UpdateNoteReadStatusUseCase
 ) : ViewModel() {
