@@ -26,7 +26,11 @@ class DetailsFragment : Fragment() {
     fun isContentChanged(): Boolean = viewModel.isChanged
 
     override fun onAttach(context: Context) {
-        (requireContext().applicationContext as NotesApplication).appComponent.inject(this)
+        (requireContext().applicationContext as NotesApplication)
+            .appComponent
+            .detailsComponent()
+            .create()
+            .inject(this)
         super.onAttach(context)
     }
 

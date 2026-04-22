@@ -19,9 +19,9 @@ import javax.inject.Singleton
 )
 interface ApplicationComponent {
 
-    fun inject(fragment: HomeFragment)
+    fun homeComponent(): HomeComponent.Factory
 
-    fun inject(fragment: DetailsFragment)
+    fun detailsComponent(): DetailsComponent.Factory
 
     @Component.Factory
     interface Factory {

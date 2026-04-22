@@ -47,7 +47,11 @@ class HomeFragment : Fragment() {
     }
 
     override fun onAttach(context: Context) {
-        (requireContext().applicationContext as NotesApplication).appComponent.inject(this)
+        (requireContext().applicationContext as NotesApplication)
+            .appComponent
+            .homeComponent()
+            .create()
+            .inject(this)
         super.onAttach(context)
     }
 
