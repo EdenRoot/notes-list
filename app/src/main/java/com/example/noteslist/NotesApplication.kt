@@ -1,17 +1,14 @@
 package com.example.noteslist
 
 import android.app.Application
-import com.example.noteslist.di.ApplicationComponent
-import com.example.noteslist.di.DaggerApplicationComponent
+import com.example.noteslist.di.AppContainer
+import com.example.noteslist.di.AppDataContainer
 
 class NotesApplication : Application() {
-    lateinit var appComponent: ApplicationComponent
-        private set
+    lateinit var container: AppContainer
 
     override fun onCreate() {
         super.onCreate()
-        appComponent = DaggerApplicationComponent
-            .factory()
-            .create(this)
+        container = AppDataContainer(this)
     }
 }
