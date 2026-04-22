@@ -66,8 +66,6 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.room.ktx)
     implementation(libs.room.runtime)
-    implementation(libs.dagger.core)
-    ksp(libs.dagger.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.coroutines.test)
