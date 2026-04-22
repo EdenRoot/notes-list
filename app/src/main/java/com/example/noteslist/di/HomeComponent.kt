@@ -1,10 +1,15 @@
 package com.example.noteslist.di
 
-import com.example.noteslist.presentation.details.DetailsFragment
 import com.example.noteslist.presentation.home.HomeFragment
 import dagger.Subcomponent
 
-@Subcomponent
+@Subcomponent(
+    modules = [
+        HomeUseCaseModule::class,
+        HomeViewModelModule::class,
+        ViewModelInitializerModule::class
+    ]
+)
 interface HomeComponent {
     fun inject(fragment: HomeFragment)
 
