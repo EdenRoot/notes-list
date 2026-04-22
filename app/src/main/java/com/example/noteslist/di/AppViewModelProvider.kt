@@ -12,19 +12,25 @@ import com.example.noteslist.presentation.home.HomeViewModel
 object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer {
+
+            val homeContainer = HomeContainer(notesApplication().container.notesRepository)
+
             HomeViewModel(
-                notesApplication().container.getAllNotesUseCase,
-                notesApplication().container.updateNoteReadStatusUseCase
+                homeContainer.getAllNotesUseCase,
+                homeContainer.updateNoteReadStatusUseCase
             )
         }
 
         initializer {
+
+            val detailsContainer = DetailsContainer(notesApplication().container.notesRepository)
+
             DetailsViewModel(
                 createSavedStateHandle(),
-                notesApplication().container.updateNoteUseCase,
-                notesApplication().container.getNoteByIdUseCase,
-                notesApplication().container.addNoteUseCase,
-                notesApplication().container.deleteNoteUseCase
+                detailsContainer.updateNoteUseCase,
+                detailsContainer.getNoteByIdUseCase,
+                detailsContainer.addNoteUseCase,
+                detailsContainer.deleteNoteUseCase
             )
         }
     }
