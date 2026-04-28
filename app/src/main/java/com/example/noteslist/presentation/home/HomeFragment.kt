@@ -1,10 +1,12 @@
 package com.example.noteslist.presentation.home
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -25,12 +27,18 @@ import com.example.noteslist.presentation.recycler.DelegatingAdapter
 import com.example.noteslist.presentation.recycler.ImportantNoteDelegate
 import com.example.noteslist.presentation.recycler.NoteStackDelegate
 import com.example.noteslist.presentation.recycler.utils.NoteGrouper
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
 
     private val viewModel: HomeViewModel by viewModels { AppViewModelProvider.Factory }
     private lateinit var adapter: DelegatingAdapter
+
+    private var loadingStartedAt = 0L
+    private var revealJob: Job? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -80,18 +88,85 @@ class HomeFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.homeUiState.collect { state ->
+                combine(
+                    viewModel.homeUiState,
+                    viewModel.shouldShowShimmer
+                ) { uiState, shouldShowShimmer ->
+                    uiState to shouldShowShimmer
+                }.collect { (state, shouldShowShimmer) ->
                     when (state) {
+                        HomeUiState.Loading -> {
+                            if (shouldShowShimmer) {
+                                showLoading(binding)
+                            }
+                        }
+
                         is HomeUiState.Content -> {
                             val items = NoteGrouper.groupNotes(state.groupedNotes)
-                            adapter.submitList(items)
+                            showContentWithMinDelay(
+                                binding = binding,
+                                shouldShowShimmer = shouldShowShimmer
+                            ) {
+                                adapter.submitList(items)
+                            }
                         }
-                        is HomeUiState.Empty -> adapter.submitList(emptyList())
+
+                        HomeUiState.Empty -> {
+                            showContentWithMinDelay(
+                                binding = binding,
+                                shouldShowShimmer = shouldShowShimmer
+                            ) {
+                                adapter.submitList(emptyList())
+                            }
+                        }
                     }
                 }
             }
         }
     }
+
+    private fun showLoading(binding: FragmentHomeBinding) {
+        revealJob?.cancel()
+        loadingStartedAt = currentTimeMs()
+
+        binding.recyclerView.isVisible = false
+        binding.fabAddNote.isVisible = false
+        binding.shimmerContainer.isVisible = true
+        binding.shimmerContainer.startShimmer()
+    }
+
+    private fun showContentWithMinDelay(
+        binding: FragmentHomeBinding,
+        shouldShowShimmer: Boolean,
+        onShowContent: () -> Unit
+    ) {
+        revealJob?.cancel()
+
+        if (!shouldShowShimmer) {
+            onShowContent()
+            binding.shimmerContainer.stopShimmer()
+            binding.shimmerContainer.isVisible = false
+            binding.recyclerView.isVisible = true
+            binding.fabAddNote.isVisible = true
+            return
+        }
+
+        val elapsed = currentTimeMs() - loadingStartedAt
+        val remaining = (500L - elapsed).coerceAtLeast(0L)
+
+        revealJob = viewLifecycleOwner.lifecycleScope.launch {
+            delay(remaining)
+            onShowContent()
+            binding.shimmerContainer.stopShimmer()
+            binding.shimmerContainer.isVisible = false
+            binding.recyclerView.isVisible = true
+            binding.fabAddNote.isVisible = true
+
+            viewModel.markHomeShimmerShown()
+        }
+    }
+
+    private fun currentTimeMs(): Long = SystemClock.elapsedRealtime()
 
     private fun setupRecyclerView(binding: FragmentHomeBinding) {
         val onNoteReadStatus = { note: Note ->
