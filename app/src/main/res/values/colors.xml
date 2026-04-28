@@ -141,4 +141,8 @@
     <color name="md_theme_surfaceContainer_highContrast">#E2E2E9</color>
     <color name="md_theme_surfaceContainerHigh_highContrast">#D3D4DB</color>
     <color name="md_theme_surfaceContainerHighest_highContrast">#C5C6CD</color>
+    <color name="shimmer_card">#E8E8EA</color>
+    <color name="shimmer_card_secondary">#E1E1E4</color>
+    <color name="shimmer_card_tertiary">#DADADD</color>
+    <color name="shimmer_header">#DADADD</color>
 </resources>
