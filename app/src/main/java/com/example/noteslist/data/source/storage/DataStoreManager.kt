@@ -23,6 +23,14 @@ class DataStoreManager(
         .catch { exception -> handleException(exception) }
         .map { preferences -> preferences[PreferencesKeys.IS_ONBOARDING_SHOWN] ?: false }
 
+    suspend fun saveHomeShimmerStatus() = dataStore.edit { preferences ->
+        preferences[PreferencesKeys.IS_HOME_SHIMMER_SHOWN] = true
+    }
+
+    fun readHomeShimmerStatus(): Flow<Boolean> = dataStore.data
+        .catch { exception -> handleException(exception) }
+        .map { preferences -> preferences[PreferencesKeys.IS_HOME_SHIMMER_SHOWN] ?: false }
+
     private suspend fun FlowCollector<Preferences>.handleException(exception: Throwable) {
         if (exception is IOException) {
             Log.e(TAG, "Error reading preferences.", exception)
@@ -34,6 +42,7 @@ class DataStoreManager(
 
     private object PreferencesKeys {
         val IS_ONBOARDING_SHOWN = booleanPreferencesKey("is_onboarding_shown")
+        val IS_HOME_SHIMMER_SHOWN = booleanPreferencesKey("is_home_shimmer_shown")
     }
 
     private companion object {
