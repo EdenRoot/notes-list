@@ -181,7 +181,7 @@ private fun DetailsLoading(
 @Composable
 private fun DetailsScreenPreview() {
     MaterialTheme {
-        val mockState = DetailsUiState.Content(
+        val sampleState = DetailsUiState.Content(
             title = "Заголовок заметки",
             textNote = "1. Первая строчка напдись текст\n2. Вторая строчка напдись текст\n3. Третья строчка напдись текст",
             isImportant = true,
@@ -194,7 +194,7 @@ private fun DetailsScreenPreview() {
         )
 
         DetailsScreen(
-            uiState = mockState,
+            uiState = sampleState,
             onTitleChanged = {},
             onTextNoteChanged = {},
             onImportantChanged = {},
@@ -210,7 +210,18 @@ private fun DetailsScreenPreview() {
 @Preview(showBackground = true, name = "DetailsLoading Light")
 @Composable
 private fun DetailsLoadingPreview() {
+    val sampleState = DetailsUiState.Loading
+
     MaterialTheme {
-        DetailsLoading()
+        DetailsScreen(
+            uiState = sampleState,
+            onTitleChanged = {},
+            onTextNoteChanged = {},
+            onImportantChanged = {},
+            onSaveButtonClick = {},
+            onDeleteButtonClick = {},
+            navigateToHomeScreen = {},
+            closeDetailsScreen = {},
+        )
     }
 }
