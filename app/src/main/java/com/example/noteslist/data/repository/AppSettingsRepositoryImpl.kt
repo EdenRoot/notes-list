@@ -13,4 +13,10 @@ class AppSettingsRepositoryImpl(
 
     override suspend fun setOnboardingShown(): Preferences =
         appSettingsDataSource.setOnboardingShown()
+
+    override fun isHomeShimmerShown(): Flow<Boolean> =
+        appSettingsDataSource.isHomeShimmerShown()
+
+    override suspend fun setHomeShimmerShown(): Preferences =
+        appSettingsDataSource.setHomeShimmerShown()
 }

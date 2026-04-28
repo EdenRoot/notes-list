@@ -7,4 +7,7 @@ interface AppSettingsRepository {
 
     fun isOnboardingShown(): Flow<Boolean>
     suspend fun setOnboardingShown(): Preferences
+
+    fun isHomeShimmerShown(): Flow<Boolean>
+    suspend fun setHomeShimmerShown(): Preferences
 }

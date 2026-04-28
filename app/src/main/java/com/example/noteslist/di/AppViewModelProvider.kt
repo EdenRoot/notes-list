@@ -15,7 +15,6 @@ object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer {
 
-            val homeContainer = HomeContainer(notesApplication().container.notesRepository)
             val mainContainer = MainContainer(notesApplication().container.appSettingsRepository)
 
             MainViewModel(
@@ -33,10 +32,18 @@ object AppViewModelProvider {
             )
         }
 
+        initializer {
+
+            val homeContainer = HomeContainer(
+                appSettingsRepository = notesApplication().container.appSettingsRepository,
+                notesRepository = notesApplication().container.notesRepository
+            )
 
             HomeViewModel(
                 homeContainer.getAllNotesUseCase,
-                homeContainer.updateNoteReadStatusUseCase
+                homeContainer.updateNoteReadStatusUseCase,
+                homeContainer.isHomeShimmerShownUseCase,
+                homeContainer.setHomeShimmerShownUseCase
             )
         }
 

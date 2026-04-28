@@ -11,4 +11,10 @@ class AppSettingsDataSourceImpl(
 
     override suspend fun setOnboardingShown() =
         dataStoreManager.saveOnboardingStatus()
+
+    override fun isHomeShimmerShown(): Flow<Boolean> =
+        dataStoreManager.readHomeShimmerStatus()
+
+    override suspend fun setHomeShimmerShown(): Preferences =
+        dataStoreManager.saveHomeShimmerStatus()
 }
