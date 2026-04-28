@@ -3,15 +3,21 @@ package com.example.noteslist
 import android.os.Bundle
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
 import com.example.noteslist.databinding.ActivityMainBinding
+import com.example.noteslist.di.AppViewModelProvider
 import com.example.noteslist.presentation.details.DetailsFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
+
+    private val viewModel: MainViewModel by viewModels { AppViewModelProvider.Factory }
 
     lateinit var binding: ActivityMainBinding
 
@@ -21,25 +27,32 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
+        setEdgeToEdgeInsets()
 
-        if (binding.detailContainer != null) {
-            val navHostFragment =
-                supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
-            val navController = navHostFragment.navController
+        val navHostFragment =
+            supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
 
-            if (navController.currentDestination?.id == R.id.detailsFragment) {
-                val args = navController.currentBackStackEntry?.arguments
+        if (savedInstanceState == null) {
+            lifecycleScope.launch {
 
-                navController.popBackStack()
+                val navGraph = navController.navInflater.inflate(R.navigation.nav_graph)
+                val startDestination = viewModel.getStartDestination()
 
-                supportFragmentManager.beginTransaction()
-                    .replace(R.id.detail_container, DetailsFragment::class.java, args)
-                    .commit()
+                navGraph.setStartDestination(startDestination)
+                navController.graph = navGraph
+
+                if (binding.detailContainer != null &&
+                    navController.currentDestination?.id == R.id.detailsFragment
+                ) {
+                    val args = navController.currentBackStackEntry?.arguments
+
+                    navController.popBackStack()
+
+                    supportFragmentManager.beginTransaction()
+                        .replace(R.id.detail_container, DetailsFragment::class.java, args)
+                        .commit()
+                }
             }
         }
 
@@ -108,5 +121,13 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(getString(R.string.dialog_button_yes)) { _, _ -> onConfirm() }
             .setNegativeButton(getString(R.string.dialog_button_no), null)
             .show()
+    }
+
+    private fun setEdgeToEdgeInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
     }
 }
