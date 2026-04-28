@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">NotesList</string>
-    <!-- MainActivity: -->
+    <!-- MAINActivity: -->
     <string name="dialog_title_close_note">Закрыть заметку?</string>
     <string name="dialog_message_data_loss">Это приведет к потере данных.</string>
     <string name="dialog_title_exit_app">Выйти из приложения?</string>
@@ -8,7 +8,7 @@
     <string name="dialog_button_yes">Да</string>
     <string name="dialog_button_no">Нет</string>
 
-    <!-- Details: -->
+    <!-- DETAILS: -->
     <!-- DetailsTopAppBar -->
     <string name="title_new_note">Новая заметка</string>
     <string name="title_edit_note">Редактирование</string>
@@ -16,21 +16,52 @@
     <string name="cd_navigate_back">Назад</string>
     <string name="action_add">Добавить</string>
     <string name="action_save">Сохранить</string>
-
     <!-- NoteTextField -->
     <string name="error_empty_field">Заполните поле</string>
     <string name="placeholder_title">Введите заголовок...</string>
-
     <!-- PrioritySelectorCard -->
     <string name="label_important_note">Важная заметка</string>
-
     <!-- DetailsContent -->
     <string name="label_created">Создано</string>
     <string name="label_status">Статус</string>
     <string name="status_read">Прочитано</string>
     <string name="status_unread">Не прочитано</string>
     <string name="placeholder_note_text">Начните писать здесь...</string>
-
     <!-- DeleteNoteButton -->
     <string name="button_delete_note">"Удалить заметку"</string>
+
+    <!-- ONBOARDING: -->
+    <string name="onboarding_welcome_title">Всё важное — под рукой!</string>
+    <!-- Row 1 -->
+    <string name="onboarding_meeting_reminder">Совещание в 14:00</string>
+    <string name="onboarding_fridays_meeting">Созвон в пятницу</string>
+    <string name="onboarding_dentist">Стоматолог: вторник, 18:30</string>
+    <string name="onboarding_workout">Тренировка ног</string>
+    <string name="onboarding_ticket_booking">Бронь билетов</string>
+    <!-- Row 2 -->
+    <string name="onboarding_grocery_list">Купить продукты</string>
+    <string name="onboarding_gift_ideas">Идеи подарков</string>
+    <string name="onboarding_pharmacy">Зайти в аптеку</string>
+    <string name="onboarding_cleaning">Уборка в гараже</string>
+    <string name="onboarding_car_service">Записаться на ТО</string>
+    <!-- Row 3 -->
+    <string name="onboarding_project_deadline">Дедлайн по проекту</string>
+    <string name="onboarding_lecture_notes">Конспект лекции</string>
+    <string name="onboarding_password_hint">Пароль от Wi-Fi</string>
+    <string name="onboarding_email_draft">Черновик письма для команды</string>
+    <string name="onboarding_course_link">Ссылка на курс</string>
+    <!-- Row 4 -->
+    <string name="onboarding_book_to_read">Прочитать: \"Kotlin in Action\"</string>
+    <string name="onboarding_movie_list">Фильмы на вечер</string>
+    <string name="onboarding_startup_idea">Идея для пет-проекта</string>
+    <string name="onboarding_dream_note">Сегодняшний сон</string>
+    <string name="onboarding_quote">\"Сделай это сегодня\"</string>
+    <!-- Row 5 -->
+    <string name="onboarding_water_flowers">Полить цветы</string>
+    <string name="onboarding_recharge_card">Пополнить \"тройку\"</string>
+    <string name="onboarding_laundry">Забрать вещи из химчистки</string>
+    <string name="onboarding_meter_readings">Показания счетчиков</string>
+    <string name="onboarding_delivery_code">Код от домофона</string>
+    <!-- ContinueButton -->
+    <string name="continue_button">Продолжить</string>
 </resources>
