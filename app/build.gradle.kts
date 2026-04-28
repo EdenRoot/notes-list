@@ -68,6 +68,8 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.datastore)
     implementation(libs.datastore.preferences)
+    implementation(libs.splashscreen)
+    implementation(libs.shimmer)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.coroutines.test)
