@@ -33,7 +33,7 @@ class HomeViewModel(
     val homeUiState: StateFlow<HomeUiState> = combine(
         getAllNotesUseCase.execute(),
         searchQuery
-            .debounce(200)
+            .debounce(DEBOUNCE_TIMEOUT)
             .map { it.trim() }
             .distinctUntilChanged()
     ) { notesList, query ->
@@ -93,5 +93,6 @@ class HomeViewModel(
 
     companion object {
         private const val TIMEOUT_MILLIS = 5_000L
+        private const val DEBOUNCE_TIMEOUT = 200L
     }
 }
