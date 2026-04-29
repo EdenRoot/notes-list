@@ -12,7 +12,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -24,16 +28,23 @@ class HomeViewModel(
     private val setHomeShimmerShownUseCase: SetHomeShimmerShownUseCase
 ) : ViewModel() {
 
-    val homeUiState: StateFlow<HomeUiState> = getAllNotesUseCase.execute().map { notesList ->
-        if (notesList.isNotEmpty()) {
-            val grouped = notesList.groupBy { it.localDate.toLocalDate() }
-            HomeUiState.Content(grouped)
-        } else HomeUiState.Empty
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(TIMEOUT_MILLIS),
-        initialValue = HomeUiState.Loading
-    )
+    private val searchQuery = MutableStateFlow("")
+
+    val homeUiState: StateFlow<HomeUiState> = combine(
+        getAllNotesUseCase.execute(),
+        searchQuery
+            .debounce(200)
+            .map { it.trim() }
+            .distinctUntilChanged()
+    ) { notesList, query ->
+        filterAndGroupNotes(notesList, query)
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(TIMEOUT_MILLIS),
+            initialValue = HomeUiState.Loading
+        )
 
     private val _shouldShowShimmer = MutableStateFlow(false)
     val shouldShowShimmer: StateFlow<Boolean> = _shouldShowShimmer.asStateFlow()
@@ -42,6 +53,10 @@ class HomeViewModel(
         viewModelScope.launch {
             _shouldShowShimmer.value = !isHomeShimmerShownUseCase.execute().first()
         }
+    }
+
+    fun onSearchQueryChanged(query: String) {
+        searchQuery.value = query
     }
 
     fun markHomeShimmerShown() {
@@ -60,6 +75,19 @@ class HomeViewModel(
     private fun changeReadStatus(note: Note) {
         viewModelScope.launch(Dispatchers.IO) {
             updateNoteReadStatusUseCase.execute(note.id, !note.isRead)
+        }
+    }
+
+    private fun filterAndGroupNotes(notes: List<Note>, query: String): HomeUiState {
+        val filtered =
+            if (query.isEmpty()) notes
+            else notes.filter { it.title.contains(query, ignoreCase = true) }
+
+        return if (filtered.isEmpty()) {
+            HomeUiState.Empty
+        } else {
+            val grouped = filtered.groupBy { it.localDate.toLocalDate() }
+            HomeUiState.Content(grouped)
         }
     }
 

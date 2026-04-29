@@ -3,8 +3,11 @@ package com.example.noteslist.presentation.home
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.LayoutInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
+import androidx.appcompat.widget.SearchView
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -53,6 +56,7 @@ class HomeFragment : Fragment() {
 
         val binding = FragmentHomeBinding.bind(view)
         setupRecyclerView(binding)
+        setupSearch(binding)
 
         binding.fabAddNote.setOnClickListener {
             val mainActivity = activity as? MainActivity
@@ -202,5 +206,44 @@ class HomeFragment : Fragment() {
         adapter = DelegatingAdapter(delegates)
         binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerView.adapter = adapter
+    }
+
+    private fun setupSearch(binding: FragmentHomeBinding) {
+        val menuItem = binding.topAppBar.menu.findItem(R.id.action_search)
+        val searchView = menuItem.actionView as SearchView
+
+        searchView.queryHint = getString(R.string.search_by_title)
+
+        val imm = requireContext().getSystemService(InputMethodManager::class.java)
+
+        menuItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                binding.fabAddNote.hide()
+                searchView.post {
+                    searchView.requestFocus()
+                    imm?.showSoftInput(searchView, InputMethodManager.SHOW_IMPLICIT)
+                }
+                return true
+            }
+
+            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                viewModel.onSearchQueryChanged("")
+                binding.fabAddNote.show()
+                imm?.hideSoftInputFromWindow(searchView.windowToken, 0)
+                return true
+            }
+        })
+
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                searchView.clearFocus()
+                return true
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                viewModel.onSearchQueryChanged(newText.orEmpty())
+                return true
+            }
+        })
     }
 }
