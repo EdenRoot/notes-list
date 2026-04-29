@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
 import com.example.noteslist.databinding.ActivityMainBinding
@@ -19,11 +20,14 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels { AppViewModelProvider.Factory }
+    private var isNavReady = false
 
     lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
+        splashScreen.setKeepOnScreenCondition { !isNavReady }
+
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -35,27 +39,23 @@ class MainActivity : AppCompatActivity() {
             supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         val navController = navHostFragment.navController
 
+        binding.navHostFragment.alpha = 0f
+
         if (savedInstanceState == null) {
             lifecycleScope.launch {
 
                 val navGraph = navController.navInflater.inflate(R.navigation.nav_graph)
-                val startDestination = viewModel.getStartDestination()
-
-                navGraph.setStartDestination(startDestination)
+                navGraph.setStartDestination(viewModel.getStartDestination())
                 navController.graph = navGraph
 
-                if (binding.detailContainer != null &&
-                    navController.currentDestination?.id == R.id.detailsFragment
-                ) {
-                    val args = navController.currentBackStackEntry?.arguments
-
-                    navController.popBackStack()
-
-                    supportFragmentManager.beginTransaction()
-                        .replace(R.id.detail_container, DetailsFragment::class.java, args)
-                        .commit()
+                binding.navHostFragment.doOnPreDraw {
+                    binding.navHostFragment.animate().alpha(1f).setDuration(80L).start()
+                    isNavReady = true
                 }
             }
+        } else {
+            isNavReady = true
+            binding.navHostFragment.alpha = 1f
         }
 
         onBackPressedDispatcher.addCallback(this) {
