@@ -19,4 +19,16 @@ class AppSettingsRepositoryImpl(
 
     override suspend fun setHomeShimmerShown(): Preferences =
         appSettingsDataSource.setHomeShimmerShown()
+
+    override fun readStackSpacing(): Flow<Int> =
+        appSettingsDataSource.readStackSpacing()
+
+    override suspend fun saveStackSpacing(value: Int): Preferences =
+        appSettingsDataSource.saveStackSpacing(value)
+
+    override fun readStackMaxVisible(): Flow<Int> =
+        appSettingsDataSource.readStackMaxVisible()
+
+    override suspend fun saveStackMaxVisible(value: Int): Preferences =
+        appSettingsDataSource.saveStackMaxVisible(value)
 }

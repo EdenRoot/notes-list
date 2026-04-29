@@ -10,4 +10,12 @@ interface AppSettingsRepository {
 
     fun isHomeShimmerShown(): Flow<Boolean>
     suspend fun setHomeShimmerShown(): Preferences
+
+    fun readStackSpacing(): Flow<Int>
+
+    suspend fun saveStackSpacing(value: Int): Preferences
+
+    fun readStackMaxVisible(): Flow<Int>
+
+    suspend fun saveStackMaxVisible(value: Int): Preferences
 }

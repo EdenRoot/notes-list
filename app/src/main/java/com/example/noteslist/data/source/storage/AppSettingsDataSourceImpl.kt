@@ -17,4 +17,16 @@ class AppSettingsDataSourceImpl(
 
     override suspend fun setHomeShimmerShown(): Preferences =
         dataStoreManager.saveHomeShimmerStatus()
+
+    override fun readStackSpacing(): Flow<Int> =
+        dataStoreManager.readStackSpacing()
+
+    override suspend fun saveStackSpacing(value: Int): Preferences =
+        dataStoreManager.saveStackSpacing(value)
+
+    override fun readStackMaxVisible(): Flow<Int> =
+        dataStoreManager.readStackMaxVisible()
+
+    override suspend fun saveStackMaxVisible(value: Int): Preferences =
+        dataStoreManager.saveStackMaxVisible(value)
 }

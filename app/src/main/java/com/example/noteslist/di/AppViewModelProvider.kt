@@ -10,6 +10,7 @@ import com.example.noteslist.NotesApplication
 import com.example.noteslist.presentation.details.DetailsViewModel
 import com.example.noteslist.presentation.home.HomeViewModel
 import com.example.noteslist.presentation.onboarding.OnboardingViewModel
+import com.example.noteslist.presentation.settings.SettingsViewModel
 
 object AppViewModelProvider {
     val Factory = viewModelFactory {
@@ -43,7 +44,23 @@ object AppViewModelProvider {
                 homeContainer.getAllNotesUseCase,
                 homeContainer.updateNoteReadStatusUseCase,
                 homeContainer.isHomeShimmerShownUseCase,
-                homeContainer.setHomeShimmerShownUseCase
+                homeContainer.setHomeShimmerShownUseCase,
+                homeContainer.readStackSpacingUseCase,
+                homeContainer.readStackMaxVisibleUseCase
+            )
+        }
+
+        initializer {
+
+            val settingsContainer = SettingsContainer(
+                appSettingsRepository = notesApplication().container.appSettingsRepository,
+            )
+
+            SettingsViewModel(
+                settingsContainer.readStackSpacingUseCase,
+                settingsContainer.saveStackSpacingUseCase,
+                settingsContainer.readStackMaxVisibleUseCase,
+                settingsContainer.saveStackMaxVisibleUseCase
             )
         }
 
