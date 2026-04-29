@@ -8,7 +8,9 @@ import com.example.noteslist.presentation.components.view.NoteStackView
 
 class NoteStackDelegate(
     private val onNoteReadChanged: (Note) -> Unit,
-    private val onNoteClick: (Int) -> Unit
+    private val onNoteClick: (Int) -> Unit,
+    private val stackSpacingProvider: () -> Int,
+    private val stackMaxVisibleProvider: () -> Int
 ) : AdapterDelegate<ListItem, NoteStackDelegate.NoteStackViewHolder>() {
 
     override fun isForViewType(item: ListItem): Boolean = item is ListItem.NormalNoteStackItem
@@ -28,6 +30,10 @@ class NoteStackDelegate(
         item: ListItem,
         payloads: List<Any>
     ) {
+        holder.itemView.setStackSettings(
+            stackSpacingDp = stackSpacingProvider(),
+            stackMaxVisible = stackMaxVisibleProvider()
+        )
         holder.bind((item as ListItem.NormalNoteStackItem).notes, onNoteReadChanged, onNoteClick)
     }
 

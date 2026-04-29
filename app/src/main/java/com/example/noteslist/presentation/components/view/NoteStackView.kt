@@ -98,6 +98,13 @@ class NoteStackView @JvmOverloads constructor(
         requestLayout()
     }
 
+    fun setStackSettings(stackSpacingDp: Int, stackMaxVisible: Int) {
+        stackSpacing = dp(stackSpacingDp)
+        this.stackMaxVisible = stackMaxVisible
+        requestLayout()
+        invalidate()
+    }
+
     private fun calculateDuration(n: Int): Long {
         val baseDuration = 200L
         val step = 40L
