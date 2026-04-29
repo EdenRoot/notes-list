@@ -30,11 +30,11 @@ import com.example.noteslist.presentation.recycler.DelegatingAdapter
 import com.example.noteslist.presentation.recycler.ImportantNoteDelegate
 import com.example.noteslist.presentation.recycler.NoteStackDelegate
 import com.example.noteslist.presentation.recycler.utils.NoteGrouper
+import com.example.noteslist.presentation.settings.SettingsBottomSheetFragment
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 
 class HomeFragment : Fragment() {
 
@@ -43,6 +43,9 @@ class HomeFragment : Fragment() {
 
     private var loadingStartedAt = 0L
     private var revealJob: Job? = null
+
+    private var currentStackSpacingDp = 0
+    private var currentStackMaxVisible = 1
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -58,6 +61,8 @@ class HomeFragment : Fragment() {
         val binding = FragmentHomeBinding.bind(view)
         setupRecyclerView(binding)
         setupSearch(binding)
+        observeStackSettings()
+        setupSettings(binding)
 
         binding.fabAddNote.setOnClickListener {
             val mainActivity = activity as? MainActivity
@@ -126,6 +131,25 @@ class HomeFragment : Fragment() {
                                 adapter.submitList(emptyList())
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun observeStackSettings() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.stackSettings.collect { settings ->
+                    val changed =
+                        settings.spacingDp != currentStackSpacingDp ||
+                                settings.maxVisible != currentStackMaxVisible
+
+                    currentStackSpacingDp = settings.spacingDp
+                    currentStackMaxVisible = settings.maxVisible
+
+                    if (changed && ::adapter.isInitialized) {
+                        adapter.notifyDataSetChanged()
                     }
                 }
             }
@@ -203,7 +227,12 @@ class HomeFragment : Fragment() {
         val delegates = listOf(
             DateHeaderDelegate(),
             ImportantNoteDelegate(onNoteReadStatus, onNoteClick),
-            NoteStackDelegate(onNoteReadStatus, onNoteClick)
+            NoteStackDelegate(
+                onNoteReadChanged = onNoteReadStatus,
+                onNoteClick = onNoteClick,
+                stackSpacingProvider = { currentStackSpacingDp },
+                stackMaxVisibleProvider = { currentStackMaxVisible }
+            )
         )
 
         adapter = DelegatingAdapter(delegates)
@@ -248,5 +277,18 @@ class HomeFragment : Fragment() {
                 return true
             }
         })
+    }
+
+    private fun setupSettings(binding: FragmentHomeBinding) {
+        binding.topAppBar.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.action_settings -> {
+                    SettingsBottomSheetFragment()
+                        .show(parentFragmentManager, "settings")
+                    true
+                }
+                else -> false
+            }
+        }
     }
 }

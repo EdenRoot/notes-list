@@ -5,8 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.example.noteslist.domain.model.Note
 import com.example.noteslist.domain.usecase.GetAllNotesUseCase
 import com.example.noteslist.domain.usecase.IsHomeShimmerShownUseCase
+import com.example.noteslist.domain.usecase.ReadStackMaxVisibleUseCase
+import com.example.noteslist.domain.usecase.ReadStackSpacingUseCase
 import com.example.noteslist.domain.usecase.SetHomeShimmerShownUseCase
 import com.example.noteslist.domain.usecase.UpdateNoteReadStatusUseCase
+import com.example.noteslist.presentation.settings.StackSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,7 +28,9 @@ class HomeViewModel(
     getAllNotesUseCase: GetAllNotesUseCase,
     private val updateNoteReadStatusUseCase: UpdateNoteReadStatusUseCase,
     private val isHomeShimmerShownUseCase: IsHomeShimmerShownUseCase,
-    private val setHomeShimmerShownUseCase: SetHomeShimmerShownUseCase
+    private val setHomeShimmerShownUseCase: SetHomeShimmerShownUseCase,
+    readStackSpacingUseCase: ReadStackSpacingUseCase,
+    readStackMaxVisibleUseCase: ReadStackMaxVisibleUseCase
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
@@ -48,6 +53,23 @@ class HomeViewModel(
 
     private val _shouldShowShimmer = MutableStateFlow(false)
     val shouldShowShimmer: StateFlow<Boolean> = _shouldShowShimmer.asStateFlow()
+
+    val stackSettings: StateFlow<StackSettings> = combine(
+        readStackSpacingUseCase.execute(),
+        readStackMaxVisibleUseCase.execute()
+    ) { spacing, maxVisible ->
+        StackSettings(
+            spacingDp = spacing,
+            maxVisible = maxVisible
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(TIMEOUT_MILLIS),
+        initialValue = StackSettings(
+            spacingDp = 30,
+            maxVisible = 4
+        )
+    )
 
     init {
         viewModelScope.launch {
