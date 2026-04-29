@@ -52,7 +52,7 @@ fun DetailsScreen(
                 onSaveClick = {
                     onSaveButtonClick()
                     if (uiState is DetailsUiState.Content) {
-                        if (uiState.title.isNotBlank()) {
+                        if (uiState.title.isNotBlank() && !uiState.isTitleTooLongError) {
                             closeDetailsScreen()
                         }
                     }
@@ -67,6 +67,7 @@ fun DetailsScreen(
                 textNote = uiState.textNote,
                 isImportant = uiState.isImportant,
                 isTitleError = uiState.isTitleError,
+                isTitleTooLongError = uiState.isTitleTooLongError,
                 isEditMode = uiState.isEditMode,
                 onTitleChanged = onTitleChanged,
                 onTextNoteChanged = onTextNoteChanged,
@@ -92,6 +93,7 @@ private fun DetailsContent(
     isRead: Boolean,
     isImportant: Boolean,
     isTitleError: Boolean,
+    isTitleTooLongError: Boolean,
     isEditMode: Boolean,
     onTitleChanged: (String) -> Unit,
     onTextNoteChanged: (String) -> Unit,
@@ -139,7 +141,12 @@ private fun DetailsContent(
             placeholder = stringResource(R.string.placeholder_title),
             isHeader = true,
             singleLine = true,
-            isError = isTitleError
+            isError = isTitleError || isTitleTooLongError,
+            errorText = when {
+                isTitleTooLongError -> stringResource(R.string.error_long_title)
+                isTitleError -> stringResource(R.string.error_empty_field)
+                else -> null
+            }
         )
 
         NoteTextField(

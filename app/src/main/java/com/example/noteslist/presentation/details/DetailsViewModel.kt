@@ -70,6 +70,7 @@ class DetailsViewModel(
             localDate = localDateNow,
             isEditMode = false,
             isTitleError = false,
+            isTitleTooLongError = false,
             isRead = false,
             isImportant = false
         )
@@ -90,7 +91,8 @@ class DetailsViewModel(
                         .format(DateTimeFormatter.ofPattern("dd.MM.yy")),
                     localDate = note.localDate,
                     isEditMode = true,
-                    isTitleError = false
+                    isTitleError = false,
+                    isTitleTooLongError = note.title.length > TITLE_MAX_LENGTH
                 )
             }
         }
@@ -105,8 +107,13 @@ class DetailsViewModel(
 
     private fun setTitle(title: String) {
         _uiState.update { state ->
-            if (state is DetailsUiState.Content) state.copy(title = title, isTitleError = false)
-            else state
+            if (state is DetailsUiState.Content) {
+                state.copy(
+                    title = title,
+                    isTitleError = false,
+                    isTitleTooLongError = title.length > TITLE_MAX_LENGTH
+                )
+            } else state
         }
     }
 
@@ -123,6 +130,11 @@ class DetailsViewModel(
         if (state is DetailsUiState.Content) {
             if (state.title.isBlank()) {
                 _uiState.update { state.copy(isTitleError = true) }
+                return
+            }
+
+            if (state.title.length > TITLE_MAX_LENGTH) {
+                _uiState.update { state.copy(isTitleTooLongError = true) }
                 return
             }
 
@@ -151,5 +163,9 @@ class DetailsViewModel(
         GlobalScope.launch(Dispatchers.IO) {
             deleteNoteUseCase.execute(note)
         }
+    }
+
+    companion object {
+        private const val TITLE_MAX_LENGTH = 34
     }
 }

@@ -14,6 +14,7 @@ sealed interface DetailsUiState {
         val date: String,
         val localDate: LocalDateTime,
         val isTitleError: Boolean = false,
+        val isTitleTooLongError: Boolean = false,
         val isEditMode: Boolean = false,
     ) : DetailsUiState
 }

@@ -18,6 +18,7 @@
     <string name="action_save">Сохранить</string>
     <!-- NoteTextField -->
     <string name="error_empty_field">Заполните поле</string>
+    <string name="error_long_title">Слишком длинный заголовок, нужно сократить</string>
     <string name="placeholder_title">Введите заголовок...</string>
     <!-- PrioritySelectorCard -->
     <string name="label_important_note">Важная заметка</string>

@@ -30,6 +30,7 @@ fun NoteTextField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     isError: Boolean = false,
+    errorText: String? = null,
     singleLine: Boolean = false,
     minHeight: Dp = Dp.Unspecified,
     shape: RoundedCornerShape = RoundedCornerShape(16.dp),
@@ -81,9 +82,9 @@ fun NoteTextField(
             )
         }
 
-        if (isError) {
+        if (isError && errorText != null) {
             Text(
-                text = stringResource(R.string.error_empty_field),
+                text = errorText,
                 color = colorResource(R.color.md_theme_error),
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.padding(start = 16.dp, top = 4.dp)
