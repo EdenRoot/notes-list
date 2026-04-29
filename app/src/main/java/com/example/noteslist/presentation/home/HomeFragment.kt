@@ -34,6 +34,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 class HomeFragment : Fragment() {
 
@@ -74,7 +75,9 @@ class HomeFragment : Fragment() {
         binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 super.onScrollStateChanged(recyclerView, newState)
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+
+                val searchItem = binding.topAppBar.menu.findItem(R.id.action_search)
+                if (newState == RecyclerView.SCROLL_STATE_IDLE && !searchItem.isActionViewExpanded) {
                     binding.fabAddNote.show()
                 }
             }
