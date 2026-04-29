@@ -7,7 +7,7 @@
     <string name="dialog_message_exit_app">Вы уверены, что хотите выйти?</string>
     <string name="dialog_button_yes">Да</string>
     <string name="dialog_button_no">Нет</string>
-    <string name="search_item">Поиск</string>
+    <string name="search_menu_item">Поиск</string>
     <string name="search_by_title">Поиск по заголовку</string>
 
     <!-- DETAILS: -->
@@ -67,4 +67,10 @@
     <string name="onboarding_delivery_code">Код от домофона</string>
     <!-- ContinueButton -->
     <string name="continue_button">Продолжить</string>
+
+    <!-- SETTINGS: -->
+    <string name="settings_stack">Настройки стопки</string>
+    <string name="settings_menu_item">Настройки</string>
+    <string name="settings_stack_spacing">Расстояние между заметками</string>
+    <string name="settings_stack_max_visible">Максимум видимых заметок</string>
 </resources>
