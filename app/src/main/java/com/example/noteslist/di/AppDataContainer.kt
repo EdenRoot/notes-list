@@ -19,7 +19,7 @@ import com.example.noteslist.domain.repository.NotesRepository
 class AppDataContainer(context: Context) : AppContainer {
     private val notesRoomDatabase: NoteRoomDatabase by lazy {
         Room.databaseBuilder(context, NoteRoomDatabase::class.java, "notes_list")
-            //.createFromAsset("database/sample_data.db")
+            .createFromAsset("database/sample_data.db")
             .build()
     }
 
