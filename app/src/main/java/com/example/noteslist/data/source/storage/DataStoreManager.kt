@@ -37,13 +37,13 @@ class DataStoreManager(
     }
     fun readStackSpacing(): Flow<Int> = dataStore.data
         .catch { exception -> handleException(exception) }
-        .map { preferences -> preferences[PreferencesKeys.STACK_SPACING] ?: 30 }
+        .map { preferences -> preferences[PreferencesKeys.STACK_SPACING] ?: 40 }
     suspend fun saveStackMaxVisible(value: Int) = dataStore.edit { preferences ->
         preferences[PreferencesKeys.STACK_MAX_VISIBLE] = value
     }
     fun readStackMaxVisible(): Flow<Int> = dataStore.data
         .catch { exception -> handleException(exception) }
-        .map { preferences -> preferences[PreferencesKeys.STACK_MAX_VISIBLE] ?: 2 }
+        .map { preferences -> preferences[PreferencesKeys.STACK_MAX_VISIBLE] ?: 3 }
 
     private suspend fun FlowCollector<Preferences>.handleException(exception: Throwable) {
         if (exception is IOException) {

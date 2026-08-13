@@ -9,7 +9,7 @@ import com.example.noteslist.domain.usecase.ReadStackMaxVisibleUseCase
 import com.example.noteslist.domain.usecase.ReadStackSpacingUseCase
 import com.example.noteslist.domain.usecase.SetHomeShimmerShownUseCase
 import com.example.noteslist.domain.usecase.UpdateNoteReadStatusUseCase
-import com.example.noteslist.presentation.settings.StackSettings
+import com.example.noteslist.domain.model.StackSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
